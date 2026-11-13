@@ -1,0 +1,199 @@
+"""Tests that run with no API key, no photos of real clothes, and no model download."""
+from types import SimpleNamespace
+
+import numpy as np
+import pandas as pd
+import pytest
+from PIL import Image
+
+from closetcast import evaluate, schema, tag_claude
+from closetcast.agreement import compare
+from closetcast.answer_key import check_answer_key, load_answer_key
+from closetcast.embed_classifier import predict_fields
+from closetcast.split import assign_sets
+
+GOOD = {
+    "category": "rain jacket", "description": "yellow rain shell", "warmth": "light",
+    "waterproof": "yes", "formality": "casual", "confidence": "high", "evidence": "taped seams",
+}
+
+
+def make_key(tmp_path, n_per_owner=30):
+    rows = []
+    cats = [("rain jacket", "light", "yes"), ("wool coat", "heavy", "no"), ("t-shirt", "light", "no"),
+            ("puffer", "heavy", "no"), ("rain boots", "medium", "yes"), ("jeans", "medium", "no")]
+    for owner in ["zane", "vy", "nhung", "peichun", "liuling"]:
+        for i in range(n_per_owner):
+            cat, warmth, wp = cats[i % len(cats)]
+            rows.append({
+                "filename": f"{owner}/IMG_{i:04d}.jpg", "owner": owner, "set": "",
+                "category": cat, "warmth": warmth, "waterproof": wp, "formality": "casual",
+                "clothing_type": "menswear" if owner == "zane" else "womenswear",
+            })
+    path = tmp_path / "answer_key.csv"
+    pd.DataFrame(rows).to_csv(path, index=False)
+    return path
+
+
+# ---- schema ----
+
+def test_valid_labels_pass():
+    assert schema.validate(GOOD) == []
+
+
+def test_bad_value_and_missing_field_are_caught():
+    bad = {**GOOD, "waterproof": "maybe"}
+    del bad["evidence"]
+    errors = schema.validate(bad)
+    assert any("waterproof" in e for e in errors)
+    assert any("evidence" in e for e in errors)
+
+
+def test_parse_json_inside_code_fence():
+    text = 'Here you go:\n```json\n{"category": "boots"}\n```'
+    assert schema.parse_json_answer(text) == {"category": "boots"}
+
+
+def test_parse_json_rejects_prose():
+    with pytest.raises(ValueError):
+        schema.parse_json_answer("I think it is a jacket.")
+
+
+def test_group_mapping():
+    assert schema.group_of("Rain Jacket") == "outerwear"
+    assert schema.group_of("rain boots") == "shoes"
+    assert schema.group_of("cape") == "other"
+
+
+# ---- claude tagger with a fake client ----
+
+class FakeClient:
+    def __init__(self, text):
+        self.text = text
+        self.messages = self
+        self.last_request = None
+
+    def create(self, **kwargs):
+        self.last_request = kwargs
+        return SimpleNamespace(
+            content=[SimpleNamespace(type="thinking", thinking="..."), SimpleNamespace(type="text", text=self.text)],
+            usage=SimpleNamespace(input_tokens=1500, output_tokens=120),
+        )
+
+
+@pytest.fixture
+def photo(tmp_path):
+    path = tmp_path / "jacket.jpg"
+    Image.new("RGB", (3000, 2000), "navy").save(path)
+    return path
+
+
+def test_tag_photo_valid_answer(photo):
+    import json
+
+    client = FakeClient(json.dumps({**GOOD, "waterproof": "YES "}))
+    result = tag_claude.tag_photo(photo, model="claude-haiku-5-5", client=client)
+    assert result["valid"] and result["labels"]["waterproof"] == "yes"
+    assert result["input_tokens"] == 1500
+    assert result["cost_usd"] == pytest.approx((1500 * 0.10 + 120 * 0.50) / 1e6)
+    image_block = client.last_request["messages"][0]["content"][0]
+    assert image_block["source"]["media_type"] == "image/jpeg"
+
+
+def test_tag_photo_invalid_answer_goes_to_manual(photo):
+    result = tag_claude.tag_photo(photo, client=FakeClient("Sorry, I cannot tell."))
+    assert result["valid"] is False and result["errors"]
+
+
+# ---- answer key and split ----
+
+def test_split_keeps_holdout_owner_out_of_dev(tmp_path):
+    key = load_answer_key(make_key(tmp_path))
+    assert check_answer_key(key) == []
+    out = assign_sets(key, holdout_owner="Liuling", dev_n=50)
+    assert (out["set"] == "dev").sum() == 50
+    assert (out["set"] == "test").sum() == 100
+    assert set(out.loc[out["owner"] == "liuling", "set"]) == {"test"}
+    assert assign_sets(key, "liuling", 50)["set"].tolist() == out["set"].tolist()  # same seed, same split
+
+
+def test_answer_key_rejects_unsure_and_bad_values(tmp_path):
+    path = make_key(tmp_path)
+    df = pd.read_csv(path, dtype=str, keep_default_na=False)
+    df.loc[0, "waterproof"] = "unsure"
+    df.loc[1, "warmth"] = "toasty"
+    df.to_csv(path, index=False)
+    problems = check_answer_key(load_answer_key(path))
+    assert len(problems) == 2
+
+
+# ---- evaluation ----
+
+def test_score_counts_and_values():
+    y_true = ["yes", "yes", "yes", "no", "no"]
+    y_pred = ["yes", "yes", "unsure", "yes", "no"]
+    assert evaluate.score(y_true, y_pred, "yes", "recall") == (pytest.approx(2 / 3), 2, 3)
+    assert evaluate.score(y_true, y_pred, "yes", "precision") == (pytest.approx(2 / 3), 2, 3)
+
+
+def test_score_with_no_positives_is_nan():
+    value, num, denom = evaluate.score(["no", "no"], ["no", "no"], "yes", "precision")
+    assert np.isnan(value) and denom == 0
+
+
+def test_bootstrap_interval_brackets_the_estimate():
+    rng = np.random.default_rng(0)
+    y_true = np.where(rng.random(200) < 0.4, "yes", "no")
+    y_pred = np.where(rng.random(200) < 0.85, y_true, "no")
+    value, _, _ = evaluate.score(y_true, y_pred, "yes", "recall")
+    low, high = evaluate.bootstrap_ci(y_true, y_pred, "yes", "recall")
+    assert low < value < high and 0 <= low and high <= 1
+
+
+def test_majority_baseline_gets_zero_recall_on_the_rare_class(tmp_path):
+    key = assign_sets(load_answer_key(make_key(tmp_path)), "liuling", 50)
+    rows = key[key["set"] == "test"].reset_index(drop=True)
+    baseline = evaluate.majority_predictions(key, rows)
+    report = evaluate.evaluate_system("baseline", rows, baseline, holdout_owner="liuling")
+    all_rows = report[report["slice"] == "all"].set_index("metric")
+    assert all_rows.loc["waterproof=yes recall", "value"] == 0  # "always say no" helps no one
+    assert any("liuling" in s for s in report["slice"])
+    assert {"group=outerwear", "group=shoes", "type=menswear", "type=womenswear"} <= set(report["slice"])
+
+
+def test_missing_predictions_count_as_misses(tmp_path):
+    key = assign_sets(load_answer_key(make_key(tmp_path)), "liuling", 50)
+    rows = key[key["set"] == "test"].reset_index(drop=True)
+    perfect = rows[["filename"] + schema.GRADED].copy()
+    half = perfect.iloc[: len(perfect) // 2]
+    full = evaluate.evaluate_system("perfect", rows, perfect)
+    partial = evaluate.evaluate_system("half", rows, half)
+    pick = lambda r: r[(r["slice"] == "all") & (r["metric"] == "waterproof=yes recall")]["value"].iloc[0]
+    assert pick(full) == 1.0 and pick(partial) < 1.0
+
+
+# ---- trained classifier on embeddings ----
+
+def test_embed_classifier_never_scores_dev_photos_it_trained_on(tmp_path):
+    key = assign_sets(load_answer_key(make_key(tmp_path)), "liuling", 50).reset_index(drop=True)
+    rng = np.random.default_rng(1)
+    centers = {"yes": rng.normal(size=16), "no": rng.normal(size=16)}
+    X = np.stack([centers[w] + 0.1 * rng.normal(size=16) for w in key["waterproof"]])
+    dev = predict_fields(key, X, "dev")
+    test = predict_fields(key, X, "test")
+    assert len(dev) == 50 and len(test) == 100
+    truth = key[key["set"] == "test"]["waterproof"].to_numpy()
+    assert (test["waterproof"].to_numpy() == truth).mean() > 0.95
+
+
+# ---- labeler agreement ----
+
+def test_agreement_reports_disagreements():
+    a = pd.DataFrame({"filename": ["a", "b", "c"], "category": ["boots"] * 3, "warmth": ["heavy", "light", "medium"],
+                      "waterproof": ["yes", "no", "no"], "formality": ["casual"] * 3})
+    b = a.copy()
+    b.loc[1, "waterproof"] = "yes"
+    summary, disagreements = compare(a, b)
+    wp = summary.set_index("field").loc["waterproof"]
+    assert wp["agree"] == "2 of 3"
+    assert disagreements["filename"].tolist() == ["b"]

@@ -1,0 +1,22 @@
+# Secrets
+.env
+
+# Photos are personal. They stay in the team Drive, not in git.
+data/photos/*
+!data/photos/.gitkeep
+
+# The answer key holds the locked test labels. Keep it in the team sheet.
+data/answer_key.csv
+data/labels_*.csv
+
+# Outputs
+results/*
+!results/.gitkeep
+
+# Python
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store

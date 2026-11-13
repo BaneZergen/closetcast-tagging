@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "closetcast-tagging"
+version = "0.1.0"
+description = "ClosetCast clothing tagging and evaluation (BUS AN 517 final project)"
+requires-python = ">=3.10"
+dependencies = [
+    "anthropic",
+    "pillow",
+    "pillow-heif",
+    "numpy",
+    "pandas",
+    "scikit-learn",
+    "python-dotenv",
+]
+
+[project.optional-dependencies]
+siglip = ["torch", "open_clip_torch", "transformers", "sentencepiece"]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
