@@ -60,8 +60,10 @@ python -m closetcast.evaluate --set dev --holdout-owner <owner> \
 
 ## Known state
 
-- The Claude path and the evaluation are unit tested with a fake client. They have not been run against the live API yet.
-- The SigLIP path has not been run at all. It was written from the model card. Expect to fix small things on first run (tokenizer install, device, tensor shapes).
+- Both taggers ran end to end on Nov 12, 2026 with `--photo` on one synthetic image (a plain blue rectangle, not clothing). Neither needed a code change. No real photo has been tagged yet, so nothing is known about label quality.
+- The Claude run used `claude-haiku-5-5` against the live API, signed in with `ant auth login` and no API key. The blank `ANTHROPIC_API_KEY=` line in `.env` did not block the login profile.
+- The SigLIP run was on CPU. The first run downloads the weights.
+- Still not run: the `embed` backend, `--set dev`, and `evaluate` on real data. They need photos and the answer key. The evaluation is unit tested only.
 - Claude model IDs and prices in `tag_claude.py` were checked against the docs on Nov 12, 2026. Haiku pricing is listed as "from" those rates. Confirm before quoting cost in the deck.
 
 ## Style

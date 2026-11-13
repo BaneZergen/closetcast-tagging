@@ -35,7 +35,8 @@ def cost_usd(model: str, input_tokens: int, output_tokens: int) -> float | None:
 def make_client():
     import anthropic
 
-    return anthropic.Anthropic()  # reads ANTHROPIC_API_KEY from the environment
+    # Uses ANTHROPIC_API_KEY if it is set, otherwise the `ant auth login` profile.
+    return anthropic.Anthropic()
 
 
 def tag_photo(path, model: str | None = None, client=None, max_tokens: int = 2000) -> dict:

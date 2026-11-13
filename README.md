@@ -19,7 +19,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"        # core, about a minute
 pip install -e ".[siglip]"     # open-source model, large download (torch)
-cp .env.example .env           # then paste your Anthropic API key into .env
+cp .env.example .env           # then paste your Anthropic API key into .env, or leave it blank and run `ant auth login`
 pytest -q                      # should say 16 passed
 ```
 
@@ -104,8 +104,13 @@ The test run refuses to start without `--final` and refuses to overwrite a finis
 
 Exact-match rates are printed as secondary numbers only. "Always say no" scores well on those and helps no one.
 
+## Verified so far
+
+- Both taggers ran end to end on Nov 12, 2026: `--backend claude` (live API, `claude-haiku-5-5`) and `--backend siglip` (local, CPU), each with `--photo` on one synthetic test image. Neither needed a code change.
+- The test image was a plain blue rectangle, not clothing. This shows the code runs. It says nothing about label quality.
+
 ## Not yet verified
 
-- The Claude tagger is tested with a fake client. It has not been run against the live API.
-- The SigLIP code was written from the model card and has not been run. Budget time for small fixes on first run.
+- No real photo has been tagged yet.
+- The `embed` backend, the `--set dev` runs, and `evaluate` have not been run on real data. They need photos and the answer key.
 - Haiku pricing in `tag_claude.py` is the "from" rate on the docs page. Confirm before quoting a cost.
