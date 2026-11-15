@@ -20,7 +20,7 @@ source .venv/bin/activate
 pip install -e ".[dev]"        # core, about a minute
 pip install -e ".[siglip]"     # open-source model, large download (torch)
 cp .env.example .env           # then paste your Anthropic API key into .env, or leave it blank and run `ant auth login`
-pytest -q                      # should say 16 passed
+pytest -q                      # should say 18 passed
 ```
 
 ## Data
@@ -48,10 +48,21 @@ filename,owner,set,category,warmth,waterproof,formality,clothing_type
 python -m closetcast.run --backend claude --photo data/photos/zane/IMG_0001.jpg
 ```
 
-**2. Check that the two labelers agree, then settle the differences**
+**2. Hand-label the photos (the answer key)**
 
 ```bash
-python -m closetcast.agreement data/labels_a.csv data/labels_b.csv
+python -m closetcast.label_pack                          # every photo
+python -m closetcast.label_pack --skip-owners liuling    # leave the holdout person out
+```
+
+This writes `label_pack/` and `label_pack.zip`. Send the zip to two labelers. Each one unzips it, double-clicks `label.html`, types their name, and clicks through the photos. No install. Keys: `1 2 3 4` warmth, `y n` waterproof, `c b f` formality, `m w u` clothing type, `x` not clothing, `Enter` next. Progress is saved in the browser. At the end they download `labels_<name>.csv` and send it back.
+
+To settle, open the same `label.html`, click **Settle two files**, and pick both CSVs. Photos where the labelers agree are accepted. You click through only the ones where they differ, then download `answer_key.csv` and save it as `data/answer_key.csv`.
+
+Whoever tunes the prompt should not label or settle the holdout person's photos. For the agreement numbers with Cohen's kappa:
+
+```bash
+python -m closetcast.agreement labels_a.csv labels_b.csv
 ```
 
 **3. Split once.** The holdout person's photos all go to test.

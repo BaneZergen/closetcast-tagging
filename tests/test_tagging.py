@@ -197,3 +197,32 @@ def test_agreement_reports_disagreements():
     wp = summary.set_index("field").loc["waterproof"]
     assert wp["agree"] == "2 of 3"
     assert disagreements["filename"].tolist() == ["b"]
+
+
+# ---- labeling pack ----
+
+def test_label_pack_builds_page_and_thumbs(tmp_path):
+    from closetcast.label_pack import build_pack
+
+    photos = tmp_path / "photos"
+    for owner, n in [("nhung", 3), ("liuling", 2)]:
+        (photos / owner).mkdir(parents=True)
+        for i in range(n):
+            Image.new("RGB", (2400, 1800), "teal").save(photos / owner / f"IMG_{i}.jpg")
+    out = tmp_path / "pack"
+    assert build_pack(photos, out, skip_owners=["Liuling"]) == 3
+    page = (out / "label.html").read_text()
+    assert "__DATA__" not in page and "nhung/IMG_0.jpg" in page and "liuling" not in page
+    thumb = Image.open(out / "thumbs" / "0000.jpg")
+    assert max(thumb.size) == 1000
+    assert '"waterproof": ["yes", "no"]' in page  # the key never offers "unsure"
+
+
+def test_label_pack_refuses_nested_or_spaced_folders(tmp_path):
+    from closetcast.label_pack import build_pack
+
+    bad = tmp_path / "photos" / "drive-download" / "pei chun "
+    bad.mkdir(parents=True)
+    Image.new("RGB", (50, 50)).save(bad / "a.jpg")
+    with pytest.raises(ValueError, match="owner folder"):
+        build_pack(tmp_path / "photos", tmp_path / "pack")

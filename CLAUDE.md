@@ -23,6 +23,7 @@ Full project background (rubric, targets, data plan, timeline) is in @docs/close
 - `src/closetcast/tag_siglip.py` is the open-source baseline (Marqo-FashionSigLIP, zero-shot, local).
 - `src/closetcast/embed_classifier.py` is logistic regression on SigLIP embeddings, fit on dev.
 - `src/closetcast/answer_key.py`, `split.py`, `agreement.py` handle the answer key.
+- `src/closetcast/label_pack.py` builds the hand-labeling pack. `label_page.py` is its HTML page (labeling plus a settle mode that writes the answer key).
 - `src/closetcast/run.py` runs a tagger over a set. `evaluate.py` scores it.
 - `data/photos/<owner>/<file>` holds photos. `data/answer_key.csv` is exported from the team sheet.
 
@@ -31,7 +32,7 @@ Full project background (rubric, targets, data plan, timeline) is in @docs/close
 ```bash
 pip install -e ".[dev]"            # core
 pip install -e ".[siglip]"         # adds torch and open_clip for the open-source model
-pytest -q                          # 16 tests, no key or photos needed
+pytest -q                          # 18 tests, no key or photos needed
 
 python -m closetcast.run --backend claude --photo data/photos/zane/IMG_0001.jpg
 python -m closetcast.run --backend claude --set dev

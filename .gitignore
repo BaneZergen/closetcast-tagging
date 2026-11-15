@@ -8,6 +8,12 @@ data/photos/*
 # The answer key holds the locked test labels. Keep it in the team sheet.
 data/answer_key.csv
 data/labels_*.csv
+labels_*.csv
+answer_key.csv
+
+# Labeling packs hold copies of the photos.
+label_pack*/
+label_pack*.zip
 
 # Outputs
 results/*
