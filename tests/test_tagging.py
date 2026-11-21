@@ -117,6 +117,18 @@ def test_split_keeps_holdout_owner_out_of_dev(tmp_path):
     assert assign_sets(key, "liuling", 50)["set"].tolist() == out["set"].tolist()  # same seed, same split
 
 
+def test_stratified_split_keeps_rare_items_in_proportion(tmp_path):
+    key = load_answer_key(make_key(tmp_path))
+    out = assign_sets(key, "liuling", dev_n=50, stratify=True)
+    dev = out[out["set"] == "dev"]
+    assert len(dev) == 50
+    assert set(out.loc[out["owner"] == "liuling", "set"]) == {"test"}
+    # The 120-photo pool is 40 waterproof, 40 heavy, 40 neither, so dev should get about 50/3 of each.
+    assert abs((dev["waterproof"] == "yes").sum() - 50 / 3) <= 1
+    assert abs((dev["warmth"] == "heavy").sum() - 50 / 3) <= 1
+    assert assign_sets(key, "liuling", 50, stratify=True)["set"].tolist() == out["set"].tolist()
+
+
 def test_answer_key_rejects_unsure_and_bad_values(tmp_path):
     path = make_key(tmp_path)
     df = pd.read_csv(path, dtype=str, keep_default_na=False)

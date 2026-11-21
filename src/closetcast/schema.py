@@ -9,8 +9,8 @@ import json
 CATEGORIES = [
     "rain jacket", "softshell", "windbreaker", "puffer", "wool coat", "fleece", "blazer",
     "t-shirt", "shirt", "sweater", "hoodie", "dress",
-    "jeans", "chinos", "dress trousers", "shorts", "skirt",
-    "sneakers", "leather shoes", "boots", "rain boots", "sandals",
+    "jeans", "chinos", "dress trousers", "sweatpants", "tights", "shorts", "skirt",
+    "sneakers", "leather shoes", "dress shoes", "boots", "rain boots", "sandals", "slippers",
     "beanie", "hat", "gloves", "scarf", "sunglasses", "belt",
     "other",
 ]
@@ -37,8 +37,8 @@ GRADED = ["category", "warmth", "waterproof", "formality"]
 GROUPS = {
     "outerwear": ["rain jacket", "softshell", "windbreaker", "puffer", "wool coat", "fleece", "blazer"],
     "tops": ["t-shirt", "shirt", "sweater", "hoodie", "dress"],
-    "bottoms": ["jeans", "chinos", "dress trousers", "shorts", "skirt"],
-    "shoes": ["sneakers", "leather shoes", "boots", "rain boots", "sandals"],
+    "bottoms": ["jeans", "chinos", "dress trousers", "sweatpants", "tights", "shorts", "skirt"],
+    "shoes": ["sneakers", "leather shoes", "dress shoes", "boots", "rain boots", "sandals", "slippers"],
     "accessories": ["beanie", "hat", "gloves", "scarf", "sunglasses", "belt"],
 }
 CATEGORY_TO_GROUP = {c: g for g, cats in GROUPS.items() for c in cats}

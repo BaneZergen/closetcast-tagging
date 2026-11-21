@@ -16,7 +16,7 @@ import pandas as pd
 from .answer_key import check_answer_key, load_answer_key
 
 
-def assign_sets(df: pd.DataFrame, holdout_owner: str, dev_n: int = 50, seed: int = 517) -> pd.DataFrame:
+def assign_sets(df: pd.DataFrame, holdout_owner: str, dev_n: int = 50, seed: int = 517, stratify: bool = False) -> pd.DataFrame:
     out = df.copy()
     holdout_owner = holdout_owner.strip().lower()
     if holdout_owner not in set(out["owner"]):
@@ -25,7 +25,16 @@ def assign_sets(df: pd.DataFrame, holdout_owner: str, dev_n: int = 50, seed: int
     if dev_n >= len(pool):
         raise ValueError(f"dev_n={dev_n} but only {len(pool)} photos are outside the holdout")
     rng = np.random.default_rng(seed)
-    dev_idx = rng.choice(pool, size=dev_n, replace=False)
+    if stratify:
+        # Waterproof and heavy items are rare, so a plain shuffle can leave dev with almost none.
+        # Draw each group (waterproof or not, heavy or not) in proportion to its size.
+        group = (out.loc[pool, "waterproof"] == "yes").astype(int) * 2 + (out.loc[pool, "warmth"] == "heavy").astype(int)
+        sizes = group.value_counts().sort_index()
+        quota = (sizes * dev_n / len(pool)).round().astype(int)
+        quota[sizes.idxmax()] += dev_n - quota.sum()  # the largest group absorbs the rounding
+        dev_idx = np.concatenate([rng.choice(group.index[group == g].to_numpy(), size=n, replace=False) for g, n in quota.items()])
+    else:
+        dev_idx = rng.choice(pool, size=dev_n, replace=False)
     out["set"] = "test"
     out.loc[dev_idx, "set"] = "dev"
     return out
@@ -51,6 +60,8 @@ def main(argv=None) -> int:
     parser.add_argument("--seed", type=int, default=517)
     parser.add_argument("--min-rare", type=int, default=5, help="minimum waterproof and heavy items per set")
     parser.add_argument("--force", action="store_true", help="overwrite an existing split")
+    parser.add_argument("--stratify", action="store_true",
+                        help="keep waterproof and heavy items in proportion in dev and test")
     args = parser.parse_args(argv)
 
     df = load_answer_key(args.answer_key)
@@ -63,7 +74,7 @@ def main(argv=None) -> int:
         print("Re-run with --force only if the team agrees to redo it.")
         return 1
 
-    out = assign_sets(df, args.holdout_owner, args.dev_n, args.seed)
+    out = assign_sets(df, args.holdout_owner, args.dev_n, args.seed, args.stratify)
     print(summarize(out))
     for name in ["dev", "test"]:
         part = out[out["set"] == name]

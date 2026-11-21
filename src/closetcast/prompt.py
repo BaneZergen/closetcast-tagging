@@ -5,7 +5,7 @@ and do not change it before the final test run.
 """
 from .schema import CATEGORIES, CONFIDENCE, FORMALITY, WARMTH, WATERPROOF
 
-PROMPT_VERSION = "v0-draft"
+PROMPT_VERSION = "v0.4-draft"  # v0.1 added "sweatpants", v0.2 "tights", v0.3 "slippers", v0.4 "dress shoes"
 
 SYSTEM = (
     "You are a wardrobe analyst. You label one clothing item per photo for a packing app. "

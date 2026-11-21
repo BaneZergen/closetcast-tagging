@@ -69,7 +69,7 @@ const FIELDS = [
   {key:'warmth',        title:'Warmth',        opts:DATA.warmth,        keys:['1','2','3','4']},
   {key:'waterproof',    title:'Waterproof',    opts:DATA.waterproof,    keys:['y','n']},
   {key:'formality',     title:'Formality',     opts:DATA.formality,     keys:['c','b','f']},
-  {key:'clothing_type', title:'Clothing type (stays the same until you change it)', opts:DATA.clothing_types, keys:['m','w','u']},
+  {key:'clothing_type', title:'Clothing type', opts:DATA.clothing_types, keys:['m','w','u']},
 ];
 const NEEDED = ['category','warmth','waterproof','formality','clothing_type'];
 const COMPARE = NEEDED.concat(['exclude']);
@@ -100,16 +100,10 @@ function firstOpen() {
   return i === -1 ? queue.length : i;
 }
 
-function arrive() {              // carry the clothing type forward within one owner's photos
-  const p = cur(); if (!p) return;
-  const l = lab(p.f);
-  if (!l.clothing_type && mode === 'label') {
-    for (let i = pos - 1; i >= 0; i--) {
-      const q = DATA.photos[queue[i]], ql = labels[q.f];
-      if (q.owner !== p.owner) break;
-      if (ql && ql.clothing_type) { l.clothing_type = ql.clothing_type; break; }
-    }
-  }
+function resume() {              // saved labels; an unfinished photo starts with no clothing type picked
+  const saved = store(true);
+  for (const f in saved) if (!done(saved[f])) delete saved[f].clothing_type;
+  return saved;
 }
 
 function setField(key, value) {
@@ -125,7 +119,7 @@ function setField(key, value) {
 function go(step) {
   if (step > 0 && pos < queue.length && !done(labels[cur().f])) { note = 'Finish this photo first, or mark it as not clothing.'; render(); return; }
   pos = Math.max(0, Math.min(queue.length, pos + step));
-  note = ''; arrive(); render();
+  note = ''; render();
 }
 
 function buttons(key, opts, keys, l, h) {
@@ -250,7 +244,7 @@ function startSettle(A, B) {
 }
 
 $('settleBtn').onclick = () => {
-  if (mode === 'settle') { mode = 'label'; hints = {}; summary = null; queue = DATA.photos.map((_, i) => i); labels = store(true); pos = firstOpen(); arrive(); return render(); }
+  if (mode === 'settle') { mode = 'label'; hints = {}; summary = null; queue = DATA.photos.map((_, i) => i); labels = resume(); pos = firstOpen(); return render(); }
   $('app').innerHTML = `<div class="card"><h2>Settle two label files</h2>
     <p>Pick the two finished CSVs. Photos where both labelers agree are accepted as they are. You only see the ones where they differ.</p>
     <p><label>Labeler A <input type="file" id="fa" accept=".csv"></label></p>
@@ -263,11 +257,11 @@ $('settleBtn').onclick = () => {
   };
 };
 $('dl').onclick = download;
-$('who').oninput = () => { if (mode !== 'label') return; labels = store(true); pos = firstOpen(); arrive(); render(); };
+$('who').oninput = () => { if (mode !== 'label') return; labels = resume(); pos = firstOpen(); render(); };
 
 try { $('who').value = localStorage.getItem('closetcast:who') || ''; } catch (e) {}
 $('who').addEventListener('change', () => { try { localStorage.setItem('closetcast:who', $('who').value.trim()); } catch (e) {} });
-labels = store(true); pos = firstOpen(); arrive(); render();
+labels = resume(); pos = firstOpen(); render();
 </script>
 </body>
 </html>
