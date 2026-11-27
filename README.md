@@ -94,7 +94,7 @@ python -m closetcast.evaluate --set dev --holdout-owner liuling \
 
 **6. Tune on dev, then lock.** Edit `src/closetcast/prompt.py`, bump `PROMPT_VERSION`, rerun steps 4 and 5. When it is good, write the lock date here and stop editing.
 
-> Prompt locked on: ____  Version: ____
+> Prompt locked on: Nov 21, 2026  Version: v0.6
 
 **7. Final run, once**
 

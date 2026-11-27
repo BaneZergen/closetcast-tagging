@@ -4,7 +4,7 @@ Clothing classification for ClosetCast, a BUS AN 517 final project (UW Foster MS
 
 Demo Day is Dec 5, 2026. Everything is submitted Dec 4.
 
-Full project background (rubric, targets, data plan, timeline) is in @docs/closetcast-project-context.md
+Full project background (rubric, targets, data plan, timeline) is in `docs/closetcast-project-context.md`. Read it before deck, model card or planning work.
 
 ## Hard rules
 
@@ -19,20 +19,12 @@ Full project background (rubric, targets, data plan, timeline) is in @docs/close
 
 - `src/closetcast/schema.py` is the label schema. One source of truth for allowed values.
 - `src/closetcast/prompt.py` is the LLM tagging prompt. Bump `PROMPT_VERSION` on every change.
-- `src/closetcast/tag_claude.py` tags a photo with a Claude vision model.
-- `src/closetcast/tag_siglip.py` is the open-source baseline (Marqo-FashionSigLIP, zero-shot, local).
-- `src/closetcast/embed_classifier.py` is logistic regression on SigLIP embeddings, fit on dev.
-- `src/closetcast/answer_key.py`, `split.py`, `agreement.py` handle the answer key.
-- `src/closetcast/label_pack.py` builds the hand-labeling pack. `label_page.py` is its HTML page (labeling plus a settle mode that writes the answer key).
-- `src/closetcast/run.py` runs a tagger over a set. `evaluate.py` scores it.
-- `data/photos/<owner>/<file>` holds photos. `data/answer_key.csv` is exported from the team sheet.
-
 ## Commands
 
 ```bash
 pip install -e ".[dev]"            # core
 pip install -e ".[siglip]"         # adds torch and open_clip for the open-source model
-pytest -q                          # 18 tests, no key or photos needed
+pytest -q                          # 20 tests, no key or photos needed
 
 python -m closetcast.run --backend claude --photo data/photos/zane/IMG_0001.jpg
 python -m closetcast.run --backend claude --set dev
@@ -46,12 +38,7 @@ python -m closetcast.evaluate --set dev --holdout-owner <owner> \
 
 ## Label schema
 
-- `category` is one of the list in `schema.py`
-- `warmth` is light, medium, heavy, or n/a
-- `waterproof` is yes, no, or unsure (the answer key never uses unsure)
-- `formality` is casual, business, or formal
-- `confidence` is low, medium, or high
-- `description` and `evidence` are short free text
+Allowed label values are in `schema.py`. The answer key never uses `unsure`.
 
 ## Targets (proposed, team to confirm)
 
@@ -61,11 +48,17 @@ python -m closetcast.evaluate --set dev --holdout-owner <owner> \
 
 ## Known state
 
-- Both taggers ran end to end on Nov 12, 2026 with `--photo` on one synthetic image (a plain blue rectangle, not clothing). Neither needed a code change. No real photo has been tagged yet, so nothing is known about label quality.
-- The Claude run used `claude-haiku-5-5` against the live API, signed in with `ant auth login` and no API key. The blank `ANTHROPIC_API_KEY=` line in `.env` did not block the login profile.
-- The SigLIP run was on CPU. The first run downloads the weights.
-- Still not run: the `embed` backend, `--set dev`, and `evaluate` on real data. They need photos and the answer key. The evaluation is unit tested only.
-- Claude model IDs and prices in `tag_claude.py` were checked against the docs on Nov 12, 2026. Haiku pricing is listed as "from" those rates. Confirm before quoting cost in the deck.
+As of Nov 21, 2026. Numbers trace to `results/report_dev_v0.6.csv`.
+
+- The answer key is locked: 336 photos, 100 dev and 236 test, liuling held out in test. Backups of earlier keys are in `results/answer_key_before_*.csv`.
+- All label corrections are settled (Nov 21). Liuling's 6 pending owner corrections are in the key, and the one review correction that would have undone Vy's owner correction was dropped. The log is `results/owner_corrections.csv`.
+- The prompt is `v0.6`, tuned on dev only and locked on Nov 21, 2026. Do not change it.
+- The final test run happened once, on Nov 21, 2026, for all four systems. Do not rerun it. Predictions are `results/*_test.csv`, the report is `results/report_test_v0.6.csv`, and the misses are in `results/test_failures_v0.6.csv`.
+- Test results (236 photos): no system clears all three targets. Haiku gets 17 of 28 heavy recall, 16 of 21 waterproof recall, and 16 of 18 waterproof precision. Sonnet gets 18 of 28, 15 of 21, and 15 of 18. SigLIP zero-shot gets 22 of 28, 18 of 21, and 18 of 51. The embed classifier gets 22 of 28, 11 of 21, and 11 of 12.
+- Dev results with v0.6: Haiku and Sonnet both get 6 of 8 heavy recall, 6 of 8 waterproof recall, and 6 of 6 waterproof precision. No system clears the 85% recall targets on dev. The 2 misses on each metric are items whose label cannot be seen in the photo.
+- SigLIP zero-shot and the embed classifier both ran on dev. Every waterproof item in dev is one of Vy's, mostly product images, so the embed classifier's waterproof score may reflect photo style.
+- Category labels in the key are noisy (knit sweaters labeled fleece, for example), so category match is low for every system. It is not a headline metric.
+- Claude runs use the `ant auth login` profile, no API key. Prices in `tag_claude.py` were checked Nov 12, 2026 and Haiku is listed as "from" those rates. Confirm before quoting cost in the deck.
 
 ## Style
 
