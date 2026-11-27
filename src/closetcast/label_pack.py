@@ -2,6 +2,7 @@
 
     python -m closetcast.label_pack                       # every photo
     python -m closetcast.label_pack --skip-owners liuling # leave one person out
+    python -m closetcast.label_pack --files results/recheck_dev.csv --out label_pack_recheck
 
 The pack holds small JPEG copies of the photos (HEIC included) and one HTML page
 with buttons and keyboard shortcuts for every label. No install is needed to use
@@ -39,7 +40,7 @@ def find_photos(photos_dir: Path) -> tuple[list[Path], list[str]]:
     return photos, problems
 
 
-def build_pack(photos_dir, out_dir, skip_owners=(), only_owners=(), size: int = 1000) -> int:
+def build_pack(photos_dir, out_dir, skip_owners=(), only_owners=(), size: int = 1000, files=None) -> int:
     photos_dir, out_dir = Path(photos_dir), Path(out_dir)
     photos, problems = find_photos(photos_dir)
     if problems:
@@ -47,6 +48,13 @@ def build_pack(photos_dir, out_dir, skip_owners=(), only_owners=(), size: int = 
     skip = {o.lower() for o in skip_owners}
     only = {o.lower() for o in only_owners}
     photos = [p for p in photos if p.parts[0].lower() not in skip and (not only or p.parts[0].lower() in only)]
+    if files is not None:
+        # Keep the list's order, so a shuffled recheck list stays shuffled.
+        by_name = {p.as_posix(): p for p in photos}
+        missing = [f for f in files if f not in by_name]
+        if missing:
+            raise ValueError(f"{len(missing)} listed photos are not under {photos_dir}, e.g. {missing[:3]}")
+        photos = [by_name[f] for f in files]
     if not photos:
         raise ValueError(f"No photos found under {photos_dir}")
 
@@ -86,13 +94,19 @@ def main(argv=None) -> int:
     parser.add_argument("--out", default="label_pack")
     parser.add_argument("--skip-owners", default="", help="comma-separated owners to leave out")
     parser.add_argument("--only-owners", default="", help="comma-separated owners to include")
+    parser.add_argument("--files", help="CSV with a filename column. Only those photos go in the pack.")
     parser.add_argument("--size", type=int, default=1000, help="longest side of each copy, in pixels")
     parser.add_argument("--no-zip", action="store_true")
     args = parser.parse_args(argv)
 
     split = lambda s: [x.strip() for x in s.split(",") if x.strip()]
+    files = None
+    if args.files:
+        import pandas as pd
+
+        files = pd.read_csv(args.files, dtype=str, keep_default_na=False)["filename"].str.strip().tolist()
     try:
-        n = build_pack(args.photos, args.out, split(args.skip_owners), split(args.only_owners), args.size)
+        n = build_pack(args.photos, args.out, split(args.skip_owners), split(args.only_owners), args.size, files)
     except ValueError as exc:
         print(exc)
         return 1

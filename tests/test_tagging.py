@@ -238,3 +238,18 @@ def test_label_pack_refuses_nested_or_spaced_folders(tmp_path):
     Image.new("RGB", (50, 50)).save(bad / "a.jpg")
     with pytest.raises(ValueError, match="owner folder"):
         build_pack(tmp_path / "photos", tmp_path / "pack")
+
+
+def test_label_pack_files_keeps_only_listed_photos_in_order(tmp_path):
+    from closetcast.label_pack import build_pack
+
+    photos = tmp_path / "photos" / "vy"
+    photos.mkdir(parents=True)
+    for i in range(4):
+        Image.new("RGB", (60, 60)).save(photos / f"IMG_{i}.jpg")
+    out = tmp_path / "pack"
+    assert build_pack(tmp_path / "photos", out, files=["vy/IMG_3.jpg", "vy/IMG_1.jpg"]) == 2
+    page = (out / "label.html").read_text()
+    assert page.index("vy/IMG_3.jpg") < page.index("vy/IMG_1.jpg") and "vy/IMG_0.jpg" not in page
+    with pytest.raises(ValueError, match="not under"):
+        build_pack(tmp_path / "photos", out, files=["vy/nope.jpg"])
