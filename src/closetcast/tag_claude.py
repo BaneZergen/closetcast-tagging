@@ -16,8 +16,9 @@ from .schema import normalize, parse_json_answer, validate
 SMALL_MODEL = "claude-haiku-5-5"
 LARGE_MODEL = "claude-sonnet-5-5"
 
-# USD per million tokens (input, output), same page. Haiku is listed as "from" these
-# rates, so confirm on the pricing page before quoting a cost in the deck.
+# USD per million tokens (input, output). Confirmed Nov 26, 2026 at
+# https://platform.claude.com/docs/en/about-claude/pricing. Haiku's rates are for prompts
+# up to 100,000 tokens, and a tagging request is under 5,000.
 PRICES = {
     "claude-haiku-5-5": (0.10, 0.50),
     "claude-sonnet-5-5": (2.00, 10.00),
