@@ -61,7 +61,7 @@ As of Nov 21, 2026. Numbers trace to `results/report_dev_v0.6.csv`.
 - Claude runs use the `ant auth login` profile, no API key. Prices in `tag_claude.py` were confirmed on the pricing page on Nov 26, 2026. Haiku's rates apply to prompts up to 100,000 tokens, and a tagging request is under 5,000.
 - Cost per 20-item wardrobe from the test run: Haiku $0.011, Sonnet $0.18. The file is `results/cost_per_wardrobe.csv`.
 - Zane picked Haiku as the app's tagger on Nov 26, 2026. The model card is `docs/model_card.md`. Draft tagging slides are at https://claude.ai/artifact/BuoffWKh2zdAmqFgz4dpuB.
-- Deck failure examples (Haiku, from `results/test_failures_v0.6.csv`): `vy/waterrepellent_UVprotection.HEIC` for the false waterproof and `zane/IMG_7207.jpeg` for the missed heavy. They were picked from the saved results without opening the photos.
+- Deck failure examples (Haiku, from `results/test_failures_v0.6.csv`): `vy/waterrepellent_UVprotection.HEIC` for the false waterproof and `zane/IMG_7207.jpeg` for the missed heavy. Zane approved opening these two test photos on Nov 27, 2026, and they are in the draft slides. That approval covers only these two files.
 
 ## Style
 
