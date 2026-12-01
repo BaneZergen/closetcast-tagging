@@ -22,7 +22,7 @@ source .venv/bin/activate
 pip install -e ".[dev,eval]"   # core plus the evaluation tools, about a minute
 pip install -e ".[siglip]"     # open-source model, large download (torch)
 cp .env.example .env           # then paste your Anthropic API key into .env, or leave it blank and run `ant auth login`
-pytest -q                      # should say 32 passed
+pytest -q                      # should say 34 passed
 ```
 
 ## Data

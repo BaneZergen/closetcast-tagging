@@ -22,8 +22,14 @@ LABEL_ALIASES = {
                  "trench coat": "outerwear", "overcoat": "outerwear",
                  "sweater": "top", "hoodie": "top", "cardigan": "top", "shirt": "top", "t-shirt": "top",
                  "jeans": "bottom", "trousers": "bottom", "chinos": "bottom", "skirt": "bottom", "shorts": "bottom",
-                 "boots": "shoes", "rain boots": "shoes", "sneakers": "shoes", "loafers": "shoes"},
-    "warmth": {"low": "light", "mid": "medium", "high": "heavy", "warm": "heavy", "insulated": "heavy"},
+                 "boots": "shoes", "rain boots": "shoes", "sneakers": "shoes", "loafers": "shoes",
+                 # rest of the tagger's 33 categories (Zane's to_closet() also maps these)
+                 "wool coat": "outerwear", "dress trousers": "bottom", "sweatpants": "bottom", "tights": "bottom",
+                 "leather shoes": "shoes", "dress shoes": "shoes", "sandals": "shoes", "slippers": "shoes",
+                 "beanie": "other", "hat": "other", "gloves": "other", "scarf": "other",
+                 "sunglasses": "other", "belt": "other"},
+    "warmth": {"low": "light", "mid": "medium", "high": "heavy", "warm": "heavy", "insulated": "heavy",
+               "n/a": "light"},
     "waterproof": {"true": "yes", "false": "no", "water-resistant": "no", "water resistant": "no",
                    "maybe": "unsure", "unknown": "unsure"},
 }
@@ -45,6 +51,8 @@ def clean_closet(closet):
         it = dict(item)
         if not it.get("category") and it.get("type"):            # tagger may give a type, not a category
             it["category"] = it["type"]
+        if not it.get("type") and isinstance(it.get("category"), str):
+            it["type"] = it["category"]                          # keep the fine word, e.g. "shorts"
         for k in VALID_LABELS:
             if isinstance(it.get(k), bool):                    # True/False -> "yes"/"no"
                 it[k] = "yes" if it[k] else "no"
@@ -135,9 +143,14 @@ def build_packing_list(closet, weather, rain_cutoff=FORECAST_RAIN_CUTOFF):
     tops = sorted([i for i in items if i["category"] == "top"], key=lambda i: want.index(i["warmth"]))
     for t in tops[:n_days]:
         add(t, "One per day")
-    for b in [i for i in items if i["category"] == "bottom"][:min(2, n_days)]:
+    # Warm-weather basics go last on cold or rainy trips (uses the tagger's type, e.g. "shorts")
+    kind = lambda i: str(i.get("type") or "").strip().lower()
+    avoid = ({"shorts", "skirt", "sandals"} if cold_days else set()) | ({"sandals"} if rain_days else set())
+    bottoms = sorted([i for i in items if i["category"] == "bottom"], key=lambda i: kind(i) in avoid)
+    for b in bottoms[:min(2, n_days)]:
         add(b, "Bottoms for the trip")
-    shoes = [i for i in items if i["category"] == "shoes" and i is not boots]
+    shoes = sorted([i for i in items if i["category"] == "shoes" and i is not boots and kind(i) != "slippers"],
+                   key=lambda i: kind(i) in avoid)                       # slippers are never everyday shoes
     everyday = next((i for i in shoes if i["waterproof"] != "yes"), None) or next(iter(shoes), None)
     if everyday:
         add(everyday, "Everyday shoes")

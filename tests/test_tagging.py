@@ -368,6 +368,31 @@ def test_user_fixed_packing_category_wins_over_the_tagger():
     assert build_packing_list(to_closet([bomber]), cold)["alerts"] == []
 
 
+def closet_of(*fine_categories):
+    """Confirmed records in closet order, one per tagger category, the way the site sends them."""
+    from closetcast.wardrobe import to_closet, to_item
+
+    labels = [{**GOOD, "category": c, "description": c, "warmth": "light", "waterproof": "no"} for c in fine_categories]
+    return to_closet([to_item(n, f"{n}.jpg", {"labels": l, "valid": True, "errors": []}) for n, l in enumerate(labels, 1)])
+
+
+def test_cold_trip_packs_jeans_and_sneakers_before_shorts_and_sandals():
+    from packing import build_packing_list
+
+    # Shorts, sandals and slippers come first in the closet, so the old first-in-the-closet rule picked them.
+    closet = closet_of("shorts", "jeans", "slippers", "sandals", "sneakers")
+    packed = [p["item"] for p in build_packing_list(closet, fake_weather(low_f=30))["packing_list"]]
+    assert packed == ["jeans", "sneakers"]
+    assert "sandals" not in [p["item"] for p in build_packing_list(closet, fake_weather(rain_in=0.3))["packing_list"]]
+
+
+def test_warm_dry_trip_still_packs_shorts_and_never_slippers():
+    from packing import build_packing_list
+
+    packed = [p["item"] for p in build_packing_list(closet_of("shorts", "jeans", "slippers", "sandals"), fake_weather(low_f=65))["packing_list"]]
+    assert packed == ["shorts", "sandals"]
+
+
 # ---- web API ----
 
 @pytest.fixture

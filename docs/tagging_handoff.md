@@ -119,11 +119,12 @@ It reads `ANTHROPIC_API_KEY` from the environment or a `.env` file. A photo that
 
 ## How this meets packing
 
-Run against Vy's `weather.py` and `packing.py` on Nov 30. Both files are in `src/`. The only edit is the request timeout in `weather.py`, lowered from 60 to 15 seconds as her checklist asks. No threshold was touched.
+Run against Vy's `weather.py` and `packing.py` on Nov 30. Both files are in `src/`. `packing.py` is the updated version she sent that evening, unchanged. The only edit to `weather.py` is the request timeout, lowered from 60 to 15 seconds as her checklist asks. No threshold was touched.
 
 - Her worked example (New York, Dec 3 to 5) returns the same packing list as in her handover document.
 - All 100 saved dev tags went through her label check with none in `skipped_items`.
 - Every one of the tagger's 33 categories is covered by a test.
+- The updated `packing.py` was compared with the first version on 400 random trips built from the dev tags. The rain and cold flags, the alerts, and the outerwear and rain gear picked were the same on all 400. Only bottoms and everyday shoes changed.
 
 **Answer to "does the tagger return a category or a type?"** It returns a type. The tagger's `category` field holds one of the 33 fine values, such as `rain jacket`. The record also carries `packing_category`, which holds her five values.
 
@@ -143,10 +144,11 @@ result = plan_trip(confirmed_items, "New York", "2026-12-03", "2026-12-05")
 | `waterproof` of `unsure` | passed through. Packing packs the item with a "check its label" alert |
 | An item with no labels (`valid` is `false`) | empty category, so packing names it in `skipped_items` as "item 7" |
 
-Without the converter, 14 of the tagger's 33 categories are not in `LABEL_ALIASES`, including `wool coat` and `dress shoes`, and would land in `skipped_items`.
+Her updated `LABEL_ALIASES` knows all 33 of the tagger's categories, and it agrees with the converter on every one.
 
-Two things in `packing.py` that affect the UI:
+Three things in `packing.py` that affect the UI:
 
+- On a cold trip it packs jeans or trousers before shorts and skirts, and other shoes before sandals. On a rainy trip it avoids sandals. Slippers are never packed. This reads the tagger's `category`, so it does not apply to an item the tagger called `other`, even after the user sets its `packing_category`.
 - Accessories and dresses are `other`, so a beanie or gloves are never packed, even on a cold trip.
 - The packing list names each item by its description and drops the item's position in the closet. To show a photo next to a packed item, the UI has to match on the description. Keeping `id` in the output is a one-line change in `packing.py` if Vy wants it.
 
