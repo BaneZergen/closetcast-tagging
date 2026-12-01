@@ -4,6 +4,8 @@ Photo of one clothing item in, labels out. Plus the evaluation that scores the l
 
 Three systems run on the same photos so the numbers decide which one we ship.
 
+Using the tagger from another piece of the project? Read `docs/tagging_handoff.md`.
+
 | System | What it is | Cost | Photos leave your machine |
 | --- | --- | --- | --- |
 | `claude` | Claude vision model with our tagging prompt | per photo | yes |
@@ -20,7 +22,7 @@ source .venv/bin/activate
 pip install -e ".[dev]"        # core, about a minute
 pip install -e ".[siglip]"     # open-source model, large download (torch)
 cp .env.example .env           # then paste your Anthropic API key into .env, or leave it blank and run `ant auth login`
-pytest -q                      # should say 18 passed
+pytest -q                      # should say 24 passed
 ```
 
 ## Data
@@ -115,13 +117,8 @@ The test run refuses to start without `--final` and refuses to overwrite a finis
 
 Exact-match rates are printed as secondary numbers only. "Always say no" scores well on those and helps no one.
 
-## Verified so far
+## Status
 
-- Both taggers ran end to end on Nov 12, 2026: `--backend claude` (live API, `claude-haiku-5-5`) and `--backend siglip` (local, CPU), each with `--photo` on one synthetic test image. Neither needed a code change.
-- The test image was a plain blue rectangle, not clothing. This shows the code runs. It says nothing about label quality.
-
-## Not yet verified
-
-- No real photo has been tagged yet.
-- The `embed` backend, the `--set dev` runs, and `evaluate` have not been run on real data. They need photos and the answer key.
-- Haiku pricing in `tag_claude.py` is the "from" rate on the docs page. Confirm before quoting a cost.
+- The prompt is locked at v0.6. The final test run happened once, on Nov 21, 2026, for all four systems. Do not rerun it.
+- Claude Haiku 5.5 is the tagger the app uses. Results, known failures and cost are in `docs/model_card.md`.
+- To use the tagger from the weather step, the packing step or the app, read `docs/tagging_handoff.md`.

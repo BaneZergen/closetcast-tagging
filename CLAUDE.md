@@ -19,12 +19,13 @@ Full project background (rubric, targets, data plan, timeline) is in `docs/close
 
 - `src/closetcast/schema.py` is the label schema. One source of truth for allowed values.
 - `src/closetcast/prompt.py` is the LLM tagging prompt. Bump `PROMPT_VERSION` on every change.
+- `src/closetcast/wardrobe.py` is the handoff to the app: one flat record per photo. The format is in `docs/tagging_handoff.md`. Keep `examples/wardrobe_example.json` in sync.
 ## Commands
 
 ```bash
 pip install -e ".[dev]"            # core
 pip install -e ".[siglip]"         # adds torch and open_clip for the open-source model
-pytest -q                          # 20 tests, no key or photos needed
+pytest -q                          # 24 tests, no key or photos needed
 
 python -m closetcast.run --backend claude --photo data/photos/zane/IMG_0001.jpg
 python -m closetcast.run --backend claude --set dev

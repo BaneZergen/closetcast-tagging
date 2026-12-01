@@ -253,3 +253,62 @@ def test_label_pack_files_keeps_only_listed_photos_in_order(tmp_path):
     assert page.index("vy/IMG_3.jpg") < page.index("vy/IMG_1.jpg") and "vy/IMG_0.jpg" not in page
     with pytest.raises(ValueError, match="not under"):
         build_pack(tmp_path / "photos", out, files=["vy/nope.jpg"])
+
+
+# ---- wardrobe handoff ----
+
+def test_wardrobe_flags_unsure_and_keeps_going_after_a_bad_photo():
+    from closetcast.wardrobe import tag_wardrobe
+
+    def fake_tag(photo):
+        if photo == "broken.jpg":
+            raise OSError("cannot read photo")
+        return {"labels": {**GOOD, "waterproof": "unsure" if photo == "shell.jpg" else "yes"}, "valid": True, "errors": []}
+
+    items = tag_wardrobe(["jacket.jpg", "shell.jpg", "broken.jpg"], tag_fn=fake_tag)
+    assert [i["item_id"] for i in items] == [1, 2, 3]
+    assert [i["needs_review"] for i in items] == [False, True, True]
+    assert items[2]["valid"] is False and "OSError" in items[2]["errors"][0]
+
+
+def test_wardrobe_failed_check_hands_over_no_labels():
+    from closetcast.wardrobe import to_item
+
+    bad = {"labels": {**GOOD, "category": "blouse"}, "valid": False, "errors": ["category: 'blouse' is not an allowed value"]}
+    item = to_item(1, "blouse.jpg", bad)
+    assert item["waterproof"] == "" and item["warmth"] == "" and item["needs_review"]
+
+
+def test_wardrobe_example_file_matches_the_code():
+    import json
+    from pathlib import Path
+
+    from closetcast.wardrobe import needs_review, to_item
+
+    items = json.loads((Path(__file__).parent.parent / "examples" / "wardrobe_example.json").read_text())
+    keys = list(to_item(1, "x.jpg", {"labels": GOOD, "valid": True, "errors": []}))
+    for item in items:
+        assert list(item) == keys
+        assert item["needs_review"] == needs_review(item)
+        if item["valid"]:
+            assert schema.validate(item) == []
+
+
+def test_closet_for_packing_uses_only_the_values_packing_accepts():
+    from closetcast.wardrobe import packing_category, to_closet
+
+    # Every category the tagger can return maps to one of packing.py's five.
+    assert {packing_category(c) for c in schema.CATEGORIES} == {"outerwear", "top", "bottom", "shoes", "other"}
+    assert packing_category("wool coat") == "outerwear" and packing_category("t-shirt") == "top"
+    assert packing_category("dress") == "other"
+
+    items = [
+        {"item_id": 1, **GOOD},
+        {"item_id": 2, **GOOD, "category": "sunglasses", "warmth": "n/a", "waterproof": "no"},
+        {"item_id": 3, "category": "", "description": "", "warmth": "", "waterproof": ""},
+    ]
+    closet = to_closet(items)
+    assert closet[0] == {"category": "outerwear", "type": "rain jacket", "description": "yellow rain shell",
+                         "warmth": "light", "waterproof": "yes"}
+    assert closet[1]["category"] == "other" and closet[1]["warmth"] == "light"
+    assert closet[2]["category"] == "" and closet[2]["description"] == "item 3"
