@@ -152,7 +152,7 @@ Two things in `packing.py` that affect the UI:
 
 ## What the front end sends and receives
 
-The API is built and runs locally. It is not deployed yet, so there is no web address to call. The code is `src/closetcast/api.py`. Once it is live, `/docs` on the same address shows every call and lets you try them.
+The API is live at `https://closetcast-tagging.vercel.app` (deployed Nov 30, 2026). The code is `src/closetcast/api.py`. `https://closetcast-tagging.vercel.app/docs` shows every call and lets you try them. In the examples below, `API` is that address.
 
 **1. Tag one photo: `POST /api/tag?item_id=3&name=jacket.jpg`**
 
@@ -202,6 +202,6 @@ A photo the tagger cannot read is not an error. It comes back as a normal record
 
 ## Not done yet
 
-- The API is not deployed yet. It needs an Anthropic API key set in Vercel first.
+- The API accepts calls from any site for now. Once the front end has an address, the API will be limited to it.
 - The team has not confirmed the targets (85% recall on heavy and on waterproof, 90% waterproof precision).
 - Whether the app stores photos or only labels is not decided in code.
