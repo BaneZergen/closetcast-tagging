@@ -7,19 +7,28 @@ name = "closetcast-tagging"
 version = "0.1.0"
 description = "ClosetCast clothing tagging and evaluation (BUS AN 517 final project)"
 requires-python = ">=3.10"
+# Only what the web API needs. Vercel installs these, so keep the list small.
 dependencies = [
     "anthropic",
+    "fastapi",
     "pillow",
     "pillow-heif",
-    "numpy",
-    "pandas",
-    "scikit-learn",
     "python-dotenv",
+    "requests",
 ]
 
 [project.optional-dependencies]
+eval = ["numpy", "pandas", "scikit-learn"]  # the evaluation and the answer-key tools
 siglip = ["torch", "open_clip_torch", "transformers", "sentencepiece"]
-dev = ["pytest"]
+dev = ["pytest", "httpx"]
+
+[tool.vercel]
+entrypoint = "app:app"
+
+# weather.py and packing.py are Vy's files. packing imports weather by name, so both stay top-level.
+[tool.setuptools]
+py-modules = ["weather", "packing"]
+package-dir = {"" = "src"}
 
 [tool.setuptools.packages.find]
 where = ["src"]

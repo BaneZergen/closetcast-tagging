@@ -19,10 +19,10 @@ Every report also includes a blind-guess baseline that always answers the most c
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -e ".[dev]"        # core, about a minute
+pip install -e ".[dev,eval]"   # core plus the evaluation tools, about a minute
 pip install -e ".[siglip]"     # open-source model, large download (torch)
 cp .env.example .env           # then paste your Anthropic API key into .env, or leave it blank and run `ant auth login`
-pytest -q                      # should say 24 passed
+pytest -q                      # should say 32 passed
 ```
 
 ## Data
@@ -122,3 +122,4 @@ Exact-match rates are printed as secondary numbers only. "Always say no" scores 
 - The prompt is locked at v0.6. The final test run happened once, on Nov 21, 2026, for all four systems. Do not rerun it.
 - Claude Haiku 5.5 is the tagger the app uses. Results, known failures and cost are in `docs/model_card.md`.
 - To use the tagger from the weather step, the packing step or the app, read `docs/tagging_handoff.md`.
+- The web API for the site is `src/closetcast/api.py`. Run it with `uvicorn app:app --reload` (install `uvicorn` first). Vercel deploys it from `app.py` on every push to `main`.

@@ -10,13 +10,14 @@ Tagging does not read the forecast. It hands a list of labeled items to the conf
 
 ## What the UI receives
 
-A list with one record per photo. A full example with six items is in `examples/wardrobe_example.json`.
+A list with one record per photo. A full example with seven items is in `examples/wardrobe_example.json`.
 
 ```json
 {
   "item_id": 2,
   "photo": "photos/softshell.jpg",
   "category": "softshell",
+  "packing_category": "outerwear",
   "description": "Grey softshell jacket with a stand collar",
   "warmth": "medium",
   "waterproof": "unsure",
@@ -33,7 +34,8 @@ A list with one record per photo. A full example with six items is in `examples/
 |---|---|
 | `item_id` | 1, 2, 3, ... in the order the photos were given |
 | `photo` | the path that was passed in |
-| `category` | one of the 33 values listed below |
+| `category` | the tagger's name for the item: one of the 33 values listed below |
+| `packing_category` | what packing reads: `outerwear`, `top`, `bottom`, `shoes`, or `other`. Prefilled from `category`. The user can change it |
 | `description` | free text, one line |
 | `warmth` | `light`, `medium`, `heavy`, or `n/a` (sunglasses and belts only) |
 | `waterproof` | `yes`, `no`, or `unsure` |
@@ -42,16 +44,16 @@ A list with one record per photo. A full example with six items is in `examples/
 | `evidence` | free text, one sentence on what the model saw |
 | `valid` | `false` when the answer failed the format check or the photo could not be read |
 | `errors` | list of reasons when `valid` is `false`, otherwise empty |
-| `needs_review` | `true` when `valid` is `false`, `waterproof` is `unsure`, or `confidence` is `low` |
+| `needs_review` | `true` when `valid` is `false`, `category` is `other`, `waterproof` is `unsure`, or `confidence` is `low` |
 
-**Categories, by group.** These are the dropdown options.
+**The tagger's 33 categories, by group.** The group decides the prefilled `packing_category`.
 
-- Outerwear: rain jacket, softshell, windbreaker, puffer, wool coat, fleece, blazer
-- Tops: t-shirt, shirt, sweater, hoodie, dress
-- Bottoms: jeans, chinos, dress trousers, sweatpants, tights, shorts, skirt
-- Shoes: sneakers, leather shoes, dress shoes, boots, rain boots, sandals, slippers
-- Accessories: beanie, hat, gloves, scarf, sunglasses, belt
-- other
+- Outerwear (`outerwear`): rain jacket, softshell, windbreaker, puffer, wool coat, fleece, blazer
+- Tops (`top`): t-shirt, shirt, sweater, hoodie. Also dress, which packing treats as `other`
+- Bottoms (`bottom`): jeans, chinos, dress trousers, sweatpants, tights, shorts, skirt
+- Shoes (`shoes`): sneakers, leather shoes, dress shoes, boots, rain boots, sandals, slippers
+- Accessories (`other`): beanie, hat, gloves, scarf, sunglasses, belt
+- other (`other`): anything the tagger could not place, such as a bomber jacket or cargo pants
 
 ## What the UI has to handle
 
@@ -64,8 +66,9 @@ A list with one record per photo. A full example with six items is in `examples/
 **Confirm screen. This is the main guardrail, so it matters more than any other screen.**
 
 - The user confirms or fixes every item before a packing list is built. Packing should only ever see confirmed labels.
-- `waterproof` and `warmth` are the two fields packing depends on, and they are where the model is wrong. Make them the easiest to see and change. `category` and `formality` matter less.
-- Show `needs_review` items first. On the test photos this flagged 10 of 236.
+- Packing reads three fields: `packing_category`, `warmth` and `waterproof`. These are the three dropdowns, and they should be the easiest things to see and change. `category` is a display name and `formality` is not used.
+- **Items the tagger calls `other` are the biggest gap.** The tagger put 26 of 236 test photos in `other`, including jackets and trousers. Packing never packs `other`, so a heavy jacket left there does not count as a warm layer. For these items, ask the user what kind of item it is and set `packing_category`.
+- Show `needs_review` items first. On the test photos this flagged 33 of 236, and 26 of those were `other` items.
 - Do not let the user skim the rest. 7 of the model's 18 misses on heavy and waterproof items came with high confidence, so a "high confidence" badge would wrongly reassure.
 - Ask the user to settle every `unsure` with a yes or a no. If one is left, packing packs the item with a "check its label" alert.
 - When `valid` is `false`, every label is an empty string. Show an empty form for that item and have the user tag it by hand. This happened on 1 of 236 photos.
@@ -116,44 +119,56 @@ It reads `ANTHROPIC_API_KEY` from the environment or a `.env` file. A photo that
 
 ## How this meets packing
 
-Checked against Vy's handover document of Nov 29. Not yet run against `packing.py` itself.
+Run against Vy's `weather.py` and `packing.py` on Nov 30. Both files are in `src/`. The only edit is the request timeout in `weather.py`, lowered from 60 to 15 seconds as her checklist asks. No threshold was touched.
 
-**Answer to "does the tagger return a category or a type?"** It returns a type. The tagger's `category` field holds one of the 33 fine values above, such as `rain jacket`. It does not return `outerwear` / `top` / `bottom` / `shoes` / `other`.
+- Her worked example (New York, Dec 3 to 5) returns the same packing list as in her handover document.
+- All 100 saved dev tags went through her label check with none in `skipped_items`.
+- Every one of the tagger's 33 categories is covered by a test.
 
-`to_closet()` in `src/closetcast/wardrobe.py` converts confirmed records into the closet list that `build_packing_list(closet, weather)` takes. It does not change `packing.py` or any threshold.
+**Answer to "does the tagger return a category or a type?"** It returns a type. The tagger's `category` field holds one of the 33 fine values, such as `rain jacket`. The record also carries `packing_category`, which holds her five values.
+
+`to_closet()` in `src/closetcast/wardrobe.py` converts confirmed records into the closet list that `build_packing_list(closet, weather)` takes. `plan_trip()` in `src/closetcast/trip.py` does the whole join: confirmed records, city and dates in, weather and packing list out.
 
 ```python
-from closetcast.wardrobe import to_closet
+from closetcast.trip import plan_trip
 
-closet = to_closet(confirmed_items)
-# {"category": "outerwear", "type": "rain jacket", "description": "...", "warmth": "light", "waterproof": "yes"}
+result = plan_trip(confirmed_items, "New York", "2026-12-03", "2026-12-05")
+# {"weather": {...}, "packing": {"packing_list": [...], "alerts": [...], "skipped_items": [...]}}
 ```
 
-| Tagger value | What packing gets |
+| In the record | What packing gets |
 |---|---|
-| Outerwear, tops, bottoms, shoes | `outerwear`, `top`, `bottom`, `shoes`, with the fine value kept in `type` |
-| `dress` | `other`, the same as packing's own rule |
-| Accessories (beanie, hat, gloves, scarf, sunglasses, belt) | `other`, so they are not packed |
+| `packing_category` | sent as `category`, with the tagger's fine value in `type` |
 | `warmth` of `n/a` | `light`, because packing has no `n/a` and does not pack those items |
 | `waterproof` of `unsure` | passed through. Packing packs the item with a "check its label" alert |
-| An item with no labels (`valid` is `false`) | empty category, so packing names it in `skipped_items` |
+| An item with no labels (`valid` is `false`) | empty category, so packing names it in `skipped_items` as "item 7" |
 
-Without the converter, 15 of the tagger's 33 categories are not in the translation table in the handover document, including `wool coat` and `t-shirt`, and would land in `skipped_items`.
+Without the converter, 14 of the tagger's 33 categories are not in `LABEL_ALIASES`, including `wool coat` and `dress shoes`, and would land in `skipped_items`.
 
-So the confirm screen can show the tagger's own words. The dropdowns are the 33 categories, warmth, and waterproof. The backend converts before it calls packing.
+Two things in `packing.py` that affect the UI:
+
+- Accessories and dresses are `other`, so a beanie or gloves are never packed, even on a cold trip.
+- The packing list names each item by its description and drops the item's position in the closet. To show a photo next to a packed item, the UI has to match on the description. Keeping `id` in the output is a one-line change in `packing.py` if Vy wants it.
 
 ## What the front end sends and receives
 
-**Planned, not built.** The shapes below are what the backend will expose, so the UI can be designed against mock data now. Field names may change slightly once the code runs against `packing.py`.
+The API is built and runs locally. It is not deployed yet, so there is no web address to call. The code is `src/closetcast/api.py`. Once it is live, `/docs` on the same address shows every call and lets you try them.
 
-**1. Tag one photo.** One request per photo, so the UI can show progress per item and send several at once.
+**1. Tag one photo: `POST /api/tag?item_id=3&name=jacket.jpg`**
 
-- Send: one photo file.
-- Receive: one record in the format at the top of this document.
+- Send the photo file itself as the request body. It is not a form upload. `item_id` and `name` are optional and come back in the record.
+- Receive one record in the format at the top of this document.
+- Send one request per photo, so the UI can show progress per item and tag several at once.
+- The body has to be under 4 MB. Shrink the photo in the browser first.
 
-**2. Build the packing list.**
+```js
+const res = await fetch(`${API}/api/tag?item_id=3&name=${file.name}`, { method: "POST", body: file });
+const item = await res.json();
+```
 
-- Send:
+**2. Build the packing list: `POST /api/pack`**
+
+- Send JSON:
 
 ```json
 {"city": "Portland, Maine", "start": "2026-12-03", "end": "2026-12-05", "items": [ ...confirmed records... ]}
@@ -162,24 +177,31 @@ So the confirm screen can show the tagger's own words. The dropdowns are the 33 
 - Receive:
 
 ```json
-{"weather": { ...output of get_trip_weather... }, "packing": { ...output of build_packing_list... }}
+{"weather": { ...output of get_trip_weather... }, "packing": { ...output of build_packing_list... }, "attribution": "Weather data by Open-Meteo"}
 ```
 
-- On an error, receive `{"error": "City not found: ...", "retry": false}`. `retry` is `true` only when the weather service could not be reached.
+**Errors.** Every error has the same shape: `{"error": "City not found: Zzzxqv", "retry": false}`. Show `error` as text. `retry` is `true` when trying again may work (the weather service or the tagger could not be reached).
+
+| Status | When |
+|---|---|
+| 400 | No photo, dates not written as `2026-12-05`, a missing field, city not found, dates in the past |
+| 413 | Photo over 4 MB |
+| 503 | Weather or tagger unavailable. `retry` is `true` |
+
+A photo the tagger cannot read is not an error. It comes back as a normal record with `valid: false`, so the user tags it by hand.
+
+**3. Check it is up: `GET /api/health`** returns the model and prompt version.
 
 **Things the UI needs to plan for**
 
 - **Photo size.** Phone photos are several megabytes. The tagger shrinks every photo to 1568 pixels on the long side anyway, so shrinking in the browser before upload makes tagging faster and loses nothing.
 - **HEIC previews.** The backend accepts HEIC, but most browsers other than Safari cannot display it. Plan a fallback thumbnail for those files.
 - **Formality.** Packing does not use it. The confirm screen can hide it.
-- **Linking the list back to photos.** Packing returns item names, not `item_id`. To show a photo next to each packed item, match on the name for now. To be checked once `packing.py` is in.
 - **The front end holds the closet.** The backend keeps nothing between requests: no accounts, no saved photos, no saved labels. Whether the closet survives a page reload is a front-end decision.
 - **Demo flow.** The demo loads a pre-tagged wardrobe, tags one item live, takes a city from the judges, shows the list, then shows a softshell being wrongly tagged and caught on the confirm screen. The UI needs a way to load a saved wardrobe.
 
 ## Not done yet
 
-- Running real tagged items through `packing.py`. Zane needs the two `.py` files first.
-- The backend choice (for example a Vercel Python function) and what the front end sends and receives.
-- There is no web endpoint yet. The tagger is a Python function and a command line tool.
+- The API is not deployed yet. It needs an Anthropic API key set in Vercel first.
 - The team has not confirmed the targets (85% recall on heavy and on waterproof, 90% waterproof precision).
 - Whether the app stores photos or only labels is not decided in code.

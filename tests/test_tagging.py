@@ -312,3 +312,110 @@ def test_closet_for_packing_uses_only_the_values_packing_accepts():
                          "warmth": "light", "waterproof": "yes"}
     assert closet[1]["category"] == "other" and closet[1]["warmth"] == "light"
     assert closet[2]["category"] == "" and closet[2]["description"] == "item 3"
+
+
+# ---- the join with Vy's weather.py and packing.py ----
+
+def fake_weather(rain_in=0.0, low_f=50):
+    return {"city": "Testville", "latitude": 0, "longitude": 0, "source": "forecast",
+            "days": [{"date": "2026-12-05", "high_f": 55, "low_f": low_f, "rain_in": rain_in}]}
+
+
+def test_thresholds_are_the_ones_the_packing_results_were_scored_with():
+    import packing
+    import weather
+
+    assert (weather.RAIN_DAY_IN, weather.COLD_NIGHT_F, packing.FORECAST_RAIN_CUTOFF) == (0.1, 40, 0.05)
+
+
+def test_every_tagger_category_is_usable_by_packing():
+    from packing import clean_closet
+
+    from closetcast.wardrobe import to_closet, to_item
+
+    items = [to_item(n, f"{c}.jpg", {"labels": {**GOOD, "category": c, "warmth": "n/a" if c in schema.WARMTH_NA else "light"},
+                                     "valid": True, "errors": []})
+             for n, c in enumerate(schema.CATEGORIES, start=1)]
+    kept, skipped = clean_closet(to_closet(items))
+    assert len(kept) == len(schema.CATEGORIES) and skipped == []
+
+
+def test_example_wardrobe_packs_for_rain_and_names_the_item_with_no_labels():
+    import json
+    from pathlib import Path
+
+    from packing import build_packing_list
+
+    from closetcast.wardrobe import to_closet
+
+    items = json.loads((Path(__file__).parent.parent / "examples" / "wardrobe_example.json").read_text())
+    result = build_packing_list(to_closet(items), fake_weather(rain_in=0.3))
+    assert result["needs_rain_gear"] and result["packing_list"][0]["item"] == "Yellow hooded rain jacket with a front zip"
+    assert result["alerts"] == [] and result["skipped_items"] == ["item 7"]
+
+
+def test_user_fixed_packing_category_wins_over_the_tagger():
+    from packing import build_packing_list
+
+    from closetcast.wardrobe import to_closet, to_item
+
+    bomber = to_item(1, "bomber.jpg", {"labels": {**GOOD, "category": "other", "warmth": "heavy", "waterproof": "no"},
+                                        "valid": True, "errors": []})
+    assert bomber["packing_category"] == "other" and bomber["needs_review"]
+    cold = fake_weather(low_f=30)
+    assert build_packing_list(to_closet([bomber]), cold)["alerts"][0]["type"] == "cold"
+    bomber["packing_category"] = "outerwear"  # what the user picks on the confirm screen
+    assert build_packing_list(to_closet([bomber]), cold)["alerts"] == []
+
+
+# ---- web API ----
+
+@pytest.fixture
+def api(monkeypatch):
+    import json
+
+    from fastapi.testclient import TestClient
+
+    import weather
+    from closetcast import api as api_module
+
+    monkeypatch.setattr(api_module, "get_client", lambda: FakeClient(json.dumps(GOOD)))
+    monkeypatch.setattr(weather, "get_trip_weather", lambda city, start, end: fake_weather(rain_in=0.3))
+    return TestClient(api_module.app)
+
+
+def test_api_tags_a_photo_sent_as_the_request_body(api, photo):
+    response = api.post("/api/tag?item_id=4&name=jacket.jpg", content=photo.read_bytes())
+    item = response.json()
+    assert response.status_code == 200 and item["valid"]
+    assert (item["item_id"], item["photo"], item["packing_category"]) == (4, "jacket.jpg", "outerwear")
+
+
+def test_api_returns_a_hand_tag_record_for_a_file_that_is_not_a_photo(api):
+    item = api.post("/api/tag", content=b"this is not a photo").json()
+    assert item["valid"] is False and item["needs_review"] and item["warmth"] == ""
+    assert api.post("/api/tag", content=b"").status_code == 400
+
+
+def test_api_packs_from_confirmed_items(api):
+    item = {"item_id": 1, **GOOD, "packing_category": "outerwear"}
+    body = {"city": "Testville", "start": "2026-12-05", "end": "2026-12-05", "items": [item]}
+    result = api.post("/api/pack", json=body).json()
+    assert result["packing"]["packing_list"][0]["item"] == "yellow rain shell"
+    assert result["weather"]["source"] == "forecast" and "Open-Meteo" in result["attribution"]
+
+
+def test_api_errors_share_one_shape(api, monkeypatch):
+    import weather
+
+    body = {"city": "Testville", "start": "Dec 5", "end": "2026-12-05", "items": []}
+    assert api.post("/api/pack", json=body).json() == {"error": "Dates must look like 2026-12-05.", "retry": False}
+    assert api.post("/api/pack", json={"city": "Testville"}).status_code == 400
+
+    def down(city, start, end):
+        raise weather.WeatherUnavailable("Couldn't get weather right now. Please try again.")
+
+    monkeypatch.setattr(weather, "get_trip_weather", down)
+    body["start"] = "2026-12-05"
+    response = api.post("/api/pack", json=body)
+    assert response.status_code == 503 and response.json()["retry"] is True

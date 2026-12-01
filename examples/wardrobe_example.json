@@ -3,6 +3,7 @@
     "item_id": 1,
     "photo": "photos/rain_jacket.jpg",
     "category": "rain jacket",
+    "packing_category": "outerwear",
     "description": "Yellow hooded rain jacket with a front zip",
     "warmth": "light",
     "waterproof": "yes",
@@ -17,6 +18,7 @@
     "item_id": 2,
     "photo": "photos/softshell.jpg",
     "category": "softshell",
+    "packing_category": "outerwear",
     "description": "Grey softshell jacket with a stand collar",
     "warmth": "medium",
     "waterproof": "unsure",
@@ -31,6 +33,7 @@
     "item_id": 3,
     "photo": "photos/puffer.jpg",
     "category": "puffer",
+    "packing_category": "outerwear",
     "description": "Black quilted down jacket with a hood",
     "warmth": "heavy",
     "waterproof": "no",
@@ -45,6 +48,7 @@
     "item_id": 4,
     "photo": "photos/tshirt.jpg",
     "category": "t-shirt",
+    "packing_category": "top",
     "description": "White cotton crew-neck t-shirt",
     "warmth": "light",
     "waterproof": "no",
@@ -59,6 +63,7 @@
     "item_id": 5,
     "photo": "photos/sunglasses.jpg",
     "category": "sunglasses",
+    "packing_category": "other",
     "description": "Black sunglasses with dark lenses",
     "warmth": "n/a",
     "waterproof": "no",
@@ -71,8 +76,24 @@
   },
   {
     "item_id": 6,
+    "photo": "photos/bomber.jpg",
+    "category": "other",
+    "packing_category": "other",
+    "description": "Olive green bomber jacket with a ribbed collar",
+    "warmth": "medium",
+    "waterproof": "no",
+    "formality": "casual",
+    "confidence": "medium",
+    "evidence": "Satin-finish nylon with ribbed cuffs and no visible lining.",
+    "valid": true,
+    "errors": [],
+    "needs_review": true
+  },
+  {
+    "item_id": 7,
     "photo": "photos/blouse.jpg",
     "category": "",
+    "packing_category": "",
     "description": "",
     "warmth": "",
     "waterproof": "",
@@ -80,7 +101,9 @@
     "confidence": "",
     "evidence": "",
     "valid": false,
-    "errors": ["category: 'blouse' is not an allowed value"],
+    "errors": [
+      "category: 'blouse' is not an allowed value"
+    ],
     "needs_review": true
   }
 ]

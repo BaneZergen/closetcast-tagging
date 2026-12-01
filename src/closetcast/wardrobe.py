@@ -22,9 +22,18 @@ PACKING_CATEGORY = {
 PACKING_OVERRIDES = {"dress": "other"}
 
 
+def packing_category(category: str) -> str:
+    """Our fine category ("rain jacket") -> the broad one packing.py reads ("outerwear")."""
+    from .schema import group_of
+
+    return PACKING_OVERRIDES.get(category) or PACKING_CATEGORY[group_of(category)]
+
+
 def needs_review(item: dict) -> bool:
     """True when the confirm step should show this item first."""
-    return (not item["valid"]) or item["waterproof"] == "unsure" or item["confidence"] == "low"
+    # "other" means the tagger could not place the item, so packing would leave it out.
+    return ((not item["valid"]) or item["category"] == "other"
+            or item["waterproof"] == "unsure" or item["confidence"] == "low")
 
 
 def to_item(item_id: int, photo, result: dict) -> dict:
@@ -35,17 +44,13 @@ def to_item(item_id: int, photo, result: dict) -> dict:
     item = {"item_id": item_id, "photo": str(photo)}
     for field in LABEL_FIELDS:
         item[field] = labels.get(field, "")
+        if field == "category":
+            # Prefilled from the tagger. The user can change it on the confirm screen.
+            item["packing_category"] = packing_category(item["category"]) if item["category"] else ""
     item["valid"] = valid
     item["errors"] = list(result.get("errors") or [])
     item["needs_review"] = needs_review(item)
     return item
-
-
-def packing_category(category: str) -> str:
-    """Our fine category ("rain jacket") -> the broad one packing.py reads ("outerwear")."""
-    from .schema import group_of
-
-    return PACKING_OVERRIDES.get(category) or PACKING_CATEGORY[group_of(category)]
 
 
 def to_closet(items) -> list[dict]:
@@ -55,7 +60,7 @@ def to_closet(items) -> list[dict]:
         fine = item.get("category") or ""
         closet.append({
             # An item with no labels keeps an empty category, so packing lists it in skipped_items.
-            "category": packing_category(fine) if fine else "",
+            "category": item.get("packing_category") or (packing_category(fine) if fine else ""),
             "type": fine,
             "description": item.get("description") or fine or f"item {item.get('item_id', '?')}",
             # packing.py has no "n/a". Those items are accessories, which it does not pack.

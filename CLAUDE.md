@@ -20,12 +20,16 @@ Full project background (rubric, targets, data plan, timeline) is in `docs/close
 - `src/closetcast/schema.py` is the label schema. One source of truth for allowed values.
 - `src/closetcast/prompt.py` is the LLM tagging prompt. Bump `PROMPT_VERSION` on every change.
 - `src/closetcast/wardrobe.py` is the handoff to the app: one flat record per photo. The format is in `docs/tagging_handoff.md`. Keep `examples/wardrobe_example.json` in sync.
+- `src/weather.py` and `src/packing.py` are Vy's files (Nov 30, 2026). The only edit is the request timeout in `weather.py`, 60 to 15 seconds, which her handover asks for. Do not change the thresholds in them: her packing results depend on `RAIN_DAY_IN = 0.1`, `COLD_NIGHT_F = 40` and `FORECAST_RAIN_CUTOFF = 0.05`. If a different format is needed, convert around them.
+- `src/closetcast/trip.py` joins the pieces: `plan_trip(items, city, start, end)` returns the weather and the packing list.
+- `src/closetcast/api.py` is the web API (FastAPI): `POST /api/tag`, `POST /api/pack`, `GET /api/health`. `app.py` at the root is the Vercel entry point. The API stores nothing.
+- The base dependencies in `pyproject.toml` are only what the API needs, because Vercel installs them. Evaluation libraries go in the `eval` extra.
 ## Commands
 
 ```bash
-pip install -e ".[dev]"            # core
+pip install -e ".[dev,eval]"       # core plus pandas and scikit-learn for the evaluation
 pip install -e ".[siglip]"         # adds torch and open_clip for the open-source model
-pytest -q                          # 24 tests, no key or photos needed
+pytest -q                          # 32 tests, no key or photos needed
 
 python -m closetcast.run --backend claude --photo data/photos/zane/IMG_0001.jpg
 python -m closetcast.run --backend claude --set dev
