@@ -57,3 +57,7 @@
   .trip-form-card { padding: 24px 20px; border-radius: 28px; }
 }
 .trip-dates-wrap .field { caret-color: transparent; }
+
+/* "ClosetCast packs for US trips for now": a note, not an error */
+.trip-city-info { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0 0; font-size: 14px; color: var(--ink-soft); }
+.trip-city-info svg { flex: none; margin-top: 1px; }

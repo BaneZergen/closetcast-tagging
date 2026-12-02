@@ -29,6 +29,7 @@ const MAX_TRIP_DAYS = 30;       // the server refuses longer trips
 const MAX_DAYS_AHEAD = 365;     // and trips that START more than a year away
 const PHONE_QUERY = "(max-width: 759px)";
 const NOT_FOUND_MESSAGE = "We couldn't find that city. Try adding the state.";
+const US_ONLY_MESSAGE = "ClosetCast packs for US trips for now. Try a US city, like Seattle or Austin.";
 
 // The calendar icon has a rounded rectangle, which icon() cannot draw, so it is added by hand.
 function calendarIcon() {
@@ -205,11 +206,16 @@ export function mountTripForm(container, { closet, compact = false } = {}) {
     const id = ++state.searchId;
     state.query = text;
     try {
-      const { places } = await searchPlaces(text);
+      const { places, outside_us: outsideUs } = await searchPlaces(text);
       if (id !== state.searchId) return;   // the user typed more since: this answer is old
       state.suggestions = places;
       state.active = 0;
-      if (places.length === 0) {
+      if (places.length === 0 && outsideUs) {
+        // A real place, just not in the US: a friendly note, not an error.
+        hideSuggestions();
+        cityError.replaceChildren(el("p", { class: "trip-city-info" }, [icon("tf-info", { size: 18 }), el("span", { text: US_ONLY_MESSAGE })]));
+        setCityInvalid(false);
+      } else if (places.length === 0) {
         hideSuggestions();
         showError(cityError, NOT_FOUND_MESSAGE);
         setCityInvalid(true);

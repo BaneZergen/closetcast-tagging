@@ -738,7 +738,8 @@ def test_city_search_returns_labelled_towns_and_the_forecast_window(signed_in, m
         town(admin1="England", country_code="GB", code="PPL", timezone="Europe/London"),
         nowhere,
         town(admin1="Texas", code="PPL", timezone="Mars/Olympus_Mons"),  # a zone Python does not know
-        town(admin1="Tennessee", code="PPL"),  # the sixth town: over the limit of five
+        town(admin1="Tennessee", code="PPL"),
+        town(admin1="Michigan", code="PPL"),   # the sixth US town: over the limit of five
         {"name": "Portland"},                  # no feature code at all
     ]
     calls = fake_geocoder(monkeypatch, results)
@@ -746,31 +747,39 @@ def test_city_search_returns_labelled_towns_and_the_forecast_window(signed_in, m
     response = signed_in.get("/api/places", params={"q": "  Portl "})
     assert response.status_code == 200
     found = response.json()["places"]
-    assert found[0] == {"label": "Portland, Oregon, US", "name": "Portland", "admin1": "Oregon",
+    assert found[0] == {"label": "Portland, Oregon", "name": "Portland", "admin1": "Oregon",
                         "latitude": 45.52345, "longitude": -122.67621, "timezone": "America/Los_Angeles",
                         "today": "2026-12-05", "forecast_until": "2026-12-20"}
-    assert [p["label"] for p in found] == ["Portland, Oregon, US", "Portland, Maine, US", "Portland, England, GB",
-                                           "Springfield, US", "Portland, Texas, US"]
-    # "Today" is the city's own date, and the live forecast reaches 16 days from it, today included.
-    assert (found[2]["today"], found[2]["forecast_until"]) == ("2026-12-06", "2026-12-21")
-    assert (found[3]["admin1"], found[3]["timezone"], found[3]["today"]) == ("", "UTC", "2026-12-06")
-    assert found[4]["timezone"] == "UTC"
+    # US towns only (England is dropped), at most five, in the geocoder's order when populations tie.
+    assert [p["label"] for p in found] == ["Portland, Oregon", "Portland, Maine", "Springfield",
+                                           "Portland, Texas", "Portland, Tennessee"]
+    assert "outside_us" not in response.json()
     assert places.forecast_until(date(2026, 12, 5)) == date(2026, 12, 20) and weather.FORECAST_DAYS == 16
+    assert (found[2]["admin1"], found[2]["timezone"]) == ("", "UTC")
+    assert found[3]["timezone"] == "UTC"
     # One geocoder call, with the trimmed text.
-    assert calls == [(weather.GEO_URL, {"name": "Portl", "count": 10, "language": "en", "format": "json"})]
+    assert calls == [(weather.GEO_URL, {"name": "Portl", "count": 50, "language": "en", "format": "json"})]
 
     # "City, state" as the form asks: the geocoder gets the city alone, and the state narrows the answers.
     for typed in ("Portland, Maine", "portland,maine", "Portland, ME", "Portland, Maine, US", "Portland, mai"):
         calls = fake_geocoder(monkeypatch, results)
         labels = [p["label"] for p in signed_in.get("/api/places", params={"q": typed}).json()["places"]]
-        assert labels == ["Portland, Maine, US"], typed
+        assert labels == ["Portland, Maine"], typed
         assert calls == [(weather.GEO_URL, {"name": "Portland" if typed[0] == "P" else "portland",
                                             "count": 50, "language": "en", "format": "json"})], typed
-    england = signed_in.get("/api/places", params={"q": "Portland, GB"}).json()["places"]
-    assert [p["label"] for p in england] == ["Portland, England, GB"]
     assert signed_in.get("/api/places", params={"q": "Portland, Nowhere"}).json() == {"places": []}
     calls = fake_geocoder(monkeypatch, results)
     assert signed_in.get("/api/places", params={"q": ", Maine"}).json() == {"places": []} and calls == []
+
+    # Bigger cities first, and neighborhoods (PPLX) are not cities.
+    fake_geocoder(monkeypatch, [town(admin1="Maine", population=68000), town(population=650000),
+                                town("Pearl District", code="PPLX")])
+    assert [p["label"] for p in signed_in.get("/api/places", params={"q": "Port"}).json()["places"]] == [
+        "Portland, Oregon", "Portland, Maine"]
+    # Only places abroad: no suggestions, and the form says ClosetCast covers US trips.
+    fake_geocoder(monkeypatch, [town("Hanoi", admin1="Hanoi", country_code="VN", code="PPLC"),
+                                town("Bach Mai", admin1="Hanoi", country_code="VN", code="PPLX")])
+    assert signed_in.get("/api/places", params={"q": "Hanoi"}).json() == {"places": [], "outside_us": True}
 
     # A town with no coordinates cannot be a trip, and a name longer than a trip stores is cut to fit.
     no_coordinates = {k: v for k, v in town("Lostville", code="PPL").items() if k != "latitude"}

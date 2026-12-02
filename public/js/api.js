@@ -16,7 +16,7 @@
 //   deletePiece(id)                -> {ok}
 //   saveDrafts()                   -> {saved, closet}
 // Trips
-//   searchPlaces(q)                         -> {places}
+//   searchPlaces(q)                         -> {places, outside_us?}  (US cities only)
 //   createTrip({place, start, end})         -> {trip}
 //   listTrips()                             -> {trips}
 //   getTrip(id)                             -> {trip}
