@@ -60,3 +60,12 @@ div.ep-photo svg { width: 28px; height: 28px; }
   .why { font-size: 14px; }
   .hint { padding: 12px 14px; border-radius: 16px; font-size: 14px; }
 }
+
+/* Photo the tagger could not read: a soft yellow note at the top, and Remove beside Done */
+.ep-unreadable {
+  display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 14px;
+  background: var(--alert-tint); color: var(--alert-ink); font-size: 14px; line-height: 1.4;
+}
+.ep-unreadable svg { flex: none; margin-top: 1px; }
+.ep-unreadable strong { font-weight: 600; }
+.panel-foot > .btn-secondary + .btn { flex: 1; }
