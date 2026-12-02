@@ -42,11 +42,39 @@ const GROUPS = [
 ];
 
 // Example products for "Or get one". There is no product backend: shown as a static example.
-// Placeholder suggestions until a retailer is connected. Labeled "Example" on the card, no price.
+// Example suggestions until a retailer is connected (labeled "Example" on the card).
+// Prices checked Dec 2, 2026: Arc'teryx via REI, Uniqlo on uniqlo.com (a limited-time price).
 const EXAMPLE_PRODUCTS = {
-  rain: { name: "Packable rain shell" },
-  cold: { name: "Warm down coat" },
+  rain: { brand: "Arc'teryx", name: "Beta Jacket", note: "Gore-Tex, fully waterproof", price: "$400" },
+  cold: { brand: "Uniqlo", name: "Hybrid Down Parka", note: "Warm down fill", price: "$149.90" },
 };
+
+// "Wed Feb 3, Fri Feb 5, Sat Feb 6" -> "Wed and Fri–Sat"; all trip days -> "every day".
+// The trip header already shows the dates, so weekdays are enough here.
+function friendlyDays(message, days) {
+  const index = days.map((day) => String(message).includes(day.label));
+  const picked = index.map((hit, i) => (hit ? i : -1)).filter((i) => i >= 0);
+  if (!picked.length) return null;
+  if (picked.length === days.length && days.length > 1) return "every day";
+  const day = (i) => days[i].label.split(" ")[0];
+  const runs = [];
+  for (const i of picked) {
+    const last = runs[runs.length - 1];
+    if (last && i === last[1] + 1) last[1] = i; else runs.push([i, i]);
+  }
+  const parts = runs.map(([a, b]) => (a === b ? day(a) : b === a + 1 ? `${day(a)} and ${day(b)}` : `${day(a)}–${day(b)}`));
+  const list = parts.length === 1 ? parts[0] : parts.slice(0, -1).join(", ") + " and " + parts[parts.length - 1];
+  return "on " + list;
+}
+
+function alertWhen(alert, days) {
+  const message = String(alert.message || "");
+  const typical = message.includes("common");
+  const when = friendlyDays(message, days || []);
+  if (!when) return message.split(", but")[0].replace(/\.$/, "") + ".";
+  if (alert.type === "cold") return (typical ? "Cold nights are common " : "Nights below 40°F ") + when + ".";
+  return (typical ? "Rain is common " : "Rain expected ") + when + ".";
+}
 const ALERT_TITLES = { rain: "No rain jacket in your closet", cold: "No warm coat in your closet" };
 
 const NO_NAME = "a piece without a name";   // backend_api.md: shown when a piece's name is ""
@@ -141,7 +169,7 @@ export function drawTrip(trip, { days }) {
     drawNav(),
     drawHeader(trip, days),
     el("div", { class: "trip-layout" + (hasAlerts ? " has-alerts" : "") }, [
-      hasAlerts ? el("div", { class: "trip-alerts" }, trip.alerts.map(drawAlert)) : null,
+      hasAlerts ? el("div", { class: "trip-alerts" }, trip.alerts.map((alert) => drawAlert(alert, trip.days))) : null,
       drawList(trip),
     ]),
     el("p", { class: "trip-credit" }, el("a", { href: "https://open-meteo.com/", rel: "noopener", target: "_blank", text: trip.attribution })),
@@ -226,7 +254,7 @@ export function drawDays(trip, { page = 0, size = 7, onPage }) {
 
 // ---------- Alert cards ----------
 
-function drawAlert(alert) {
+function drawAlert(alert, days = []) {
   if (alert.type === "check_label") {
     // I3: the softer lavender note, no product.
     return el("section", { class: "note-card" }, [
@@ -239,26 +267,32 @@ function drawAlert(alert) {
     ]);
   }
   const product = EXAMPLE_PRODUCTS[alert.type] || EXAMPLE_PRODUCTS.rain;
-  // A short title, then when it matters: "Rain expected Thu Dec 3, Sat Dec 5 and Sun Dec 6."
-  const when = String(alert.message || "").split(", but")[0].replace(/\.$/, "");
+  // A short title, then when it matters: "Rain expected on Thu and Sat–Sun."
   return el("section", { class: "alert-card alert-card-v2" }, [
     el("div", { class: "alert-head" }, [
       el("div", { class: "alert-icon" }, icon(alert.type === "cold" ? "trip-thermo" : "trip-umbrella")),
       el("div", {}, [
         el("p", { class: "alert-title", text: ALERT_TITLES[alert.type] || "Something is missing" }),
-        el("p", { class: "alert-when", text: when + "." }),
+        el("p", { class: "alert-when", text: alertWhen(alert, days) }),
       ]),
     ]),
     el("button", { class: "btn btn-secondary btn-sm alert-have", type: "button",
       title: "Pick it from your closet, or upload a photo of it.",
       dataset: { action: "i-have-one", alert: alert.type } }, el("span", { text: "I have one" })),
     el("div", { class: "alert-shop" }, [
-      el("div", { class: "alert-shop-text" }, [
-        el("span", { class: "alert-shop-label", text: "Or get one" }),
-        el("span", { class: "alert-shop-name" }, [product.name, el("span", { class: "alert-example", text: "Example" })]),
+      el("p", { class: "alert-shop-label" }, ["Or get one ", el("span", { class: "alert-example", text: "Example" })]),
+      el("div", { class: "alert-product" }, [
+        el("div", { class: "alert-product-text" }, [
+          el("span", { class: "alert-brand", text: product.brand }),
+          el("span", { class: "alert-shop-name", text: product.name }),
+          el("span", { class: "alert-note", text: product.note }),
+        ]),
+        el("div", { class: "alert-product-buy" }, [
+          el("span", { class: "alert-price", text: product.price }),
+          // A static example: no link until there is a real product.
+          el("span", { class: "btn btn-secondary btn-sm alert-see", "aria-disabled": "true" }, el("span", { text: "See it" })),
+        ]),
       ]),
-      // A static example: no link until there is a real product.
-      el("span", { class: "alert-shop-see", "aria-disabled": "true", text: "See it →" }),
     ]),
   ]);
 }
