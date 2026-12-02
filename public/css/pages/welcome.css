@@ -26,30 +26,49 @@
 .wl-cta { height: 60px; padding: 0 40px; font-size: 18px; }
 .wl-have { font-size: 16px; color: var(--ink); }
 
-/* The sample trip card */
+/* The product preview: straight and sharp, built like the real pages */
+.wl-preview { position: relative; justify-self: end; width: 100%; max-width: 440px; }
 .wl-mock {
-  justify-self: end; width: 100%; max-width: 420px; padding: 28px;
-  border-radius: var(--radius-xl); background: rgba(255, 255, 255, 0.82);
-  box-shadow: 0 30px 80px rgba(30, 42, 74, 0.16); backdrop-filter: blur(10px);
-  transform: rotate(1.5deg);
+  padding: 24px; border-radius: var(--radius-xl); background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 24px 64px rgba(30, 42, 74, 0.14);
 }
-.wl-mock-head { display: flex; align-items: center; justify-content: space-between; }
-.wl-mock-city { margin: 0; font: 300 36px/1.1 var(--font); color: var(--ink); }
-.wl-mock-badge { padding: 4px 12px; border-radius: var(--radius-pill); background: var(--baby-blue-soft); font-size: 13px; font-weight: 600; color: var(--rain-ink); }
-.wl-mock-line { margin: 6px 0 18px; font-size: 17px; color: var(--ink-soft); }
-.wl-mock-days { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-.wl-day { display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 16px; background: var(--surface); }
-.wl-day span { font-size: 13px; color: var(--ink-muted); }
-.wl-day b { font: 300 26px/1.1 var(--font); color: var(--ink); }
+.wl-hello { display: flex; align-items: center; gap: 14px; }
+.wl-avatar {
+  flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+  background: var(--blush); font-weight: 600; color: var(--ink);
+}
+.wl-hello-name { margin: 0; font: 400 22px/1.2 var(--font); color: var(--ink); }
+.wl-hello-line { margin: 2px 0 0; font-size: 15px; color: var(--ink-soft); }
+.wl-mock-days { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 20px; }
+.wl-day { display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: 18px; background: var(--surface); }
+.wl-day-name { font-size: 13px; color: var(--ink-muted); }
+.wl-day-icon { color: var(--ink-muted); }
+.wl-day b { font: 300 28px/1 var(--font); color: var(--ink); }
 .wl-day small { font-size: 12px; color: var(--ink-muted); }
 .wl-day.is-rain { background: var(--baby-blue-soft); }
-.wl-day.is-rain small { color: var(--rain-ink); font-weight: 600; }
-.wl-mock-list { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
-.wl-mock-list li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px; background: var(--surface-card); }
-.wl-swatch { flex: none; width: 36px; height: 36px; border-radius: 10px; }
+.wl-day.is-rain .wl-day-icon, .wl-day.is-rain small { color: var(--rain-ink); }
+.wl-day.is-rain small { font-weight: 600; }
+.wl-list-title { margin: 22px 0 10px; font: 500 16px var(--font); color: var(--ink); }
+.wl-list-title span { margin-left: 6px; padding: 2px 10px; border-radius: var(--radius-pill); background: var(--lavender-soft); font-size: 12px; font-weight: 600; }
+.wl-mock-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.wl-mock-list li { display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 10px; border-radius: 18px; background: var(--surface-card); box-shadow: 0 1px 0 var(--line); }
+.wl-tick { flex: none; width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--tick-edge); }
+.wl-tick.is-done { border-color: var(--primary); background: var(--primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 14px no-repeat; }
+.wl-photo { flex: none; width: 48px; height: 48px; border-radius: 12px; background: var(--photo-empty) center / cover no-repeat; }
 .wl-mock-list span { display: flex; flex-direction: column; }
 .wl-mock-list b { font-weight: 600; font-size: 15px; color: var(--ink); }
 .wl-mock-list small { font-size: 13px; color: var(--ink-muted); }
+.wl-mock-list small.is-rain { color: var(--rain-ink); }
+/* The missing-piece chip floats over the card's corner */
+.wl-chip {
+  position: absolute; left: -48px; bottom: -44px;
+  display: flex; align-items: center; gap: 12px; padding: 12px 18px 12px 12px;
+  border-radius: 20px; background: var(--alert-tint); box-shadow: 0 16px 40px rgba(30, 42, 74, 0.14);
+}
+.wl-chip-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--surface-card); color: var(--alert-ink); }
+.wl-chip span:last-child { display: flex; flex-direction: column; }
+.wl-chip b { font-size: 15px; font-weight: 600; color: var(--alert-ink); }
+.wl-chip small { font-size: 13px; color: var(--alert-ink); opacity: 0.85; }
 
 /* How it works: the same pastel tiles as the home page */
 .wl-steps { max-width: 1280px; margin: 0 auto; padding: 96px 64px 48px; }
@@ -77,7 +96,8 @@
   .wl-title { font-size: 46px; }
   .wl-sub { font-size: 18px; }
   .wl-actions { flex-wrap: wrap; gap: 16px; }
-  .wl-mock { justify-self: center; transform: none; }
+  .wl-preview { justify-self: center; }
+  .wl-chip { left: 12px; bottom: -24px; }
   .wl-steps { padding: 48px 20px 24px; }
   .wl-steps-title { font-size: 34px; }
   .wl-tiles { grid-template-columns: minmax(0, 1fr); }
