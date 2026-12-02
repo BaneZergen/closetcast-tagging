@@ -26,44 +26,35 @@
 .wl-cta { height: 60px; padding: 0 40px; font-size: 18px; }
 .wl-have { font-size: 16px; color: var(--ink); }
 
-/* The product preview: a compact trip page in the same colors (sky, day tiles, missing card, packing rows) */
-.wl-preview { justify-self: end; width: 100%; max-width: 600px; display: flex; flex-direction: column; gap: 14px; }
-.wl-sky { padding: 24px; border-radius: var(--radius-xl); box-shadow: 0 24px 60px rgba(30, 42, 74, 0.14); }
-.wl-sky-top { display: flex; align-items: center; justify-content: space-between; }
-.wl-hi { margin: 0; font-size: 15px; font-weight: 600; color: var(--ink-soft); }
-.wl-city { margin: 8px 0 0; font: 300 42px/1.05 var(--font); letter-spacing: -0.4px; color: var(--ink); }
-.wl-summary { margin: 6px 0 16px; font-size: 18px; color: var(--ink-soft); }
-.wl-summary span { margin-left: 6px; font-size: 14px; color: var(--ink); }
-.wl-days { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.wl-days .day-card { padding: 12px; }
-.wl-days .day-date { font-size: 13px; }
-.wl-days .day-icon { width: 32px; height: 32px; }
-.wl-days .day-high { margin-top: 8px; font-size: 32px; }
-.wl-days .day-low { font-size: 14px; }
-.wl-days .day-rain { margin-top: 4px; font-size: 12px; }
-.wl-below { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
-.wl-alert, .wl-list { padding: 18px; border-radius: var(--radius-lg); background: var(--surface-card); box-shadow: 0 16px 40px rgba(30, 42, 74, 0.1); }
-.wl-alert { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
-.wl-alert-head { display: flex; gap: 12px; }
-.wl-alert-head .alert-icon { width: 40px; height: 40px; }
-.wl-alert-head p { margin: 0; font-size: 14px; line-height: 1.4; color: var(--ink); }
-.wl-alert .btn { height: 38px; padding: 0 18px; font-size: 14px; }
-.wl-alert-or { margin: 0; font-size: 13px; color: var(--ink-muted); }
-.wl-alert-or b { display: block; margin-top: 4px; font-weight: 600; color: var(--ink); }
-.wl-example { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: var(--radius-pill); background: var(--surface-field); font-size: 11px; }
-.wl-list-title { margin: 0 0 10px; font: 500 16px var(--font); color: var(--ink); }
-.wl-list-title .badge { margin-left: 6px; height: 22px; padding: 0 8px; font-size: 12px; }
-.wl-list ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.wl-row { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 16px; background: var(--surface); }
-.wl-tick { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--tick-edge); color: var(--on-primary); }
-.wl-tick.is-done { border-color: var(--primary); background: var(--primary); }
-.wl-tick svg { width: 14px; height: 14px; }
-.wl-photo { flex: none; width: 40px; height: 40px; border-radius: 10px; background: var(--photo-empty) center / cover no-repeat; }
-.wl-row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.wl-row-text b { font-weight: 500; font-size: 14px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.wl-row-text small { font-size: 12px; color: var(--ink-muted); }
-.wl-chev { flex: none; color: var(--ink-muted); }
-.wl-chev svg { width: 16px; height: 16px; }
+/* Hero visual: the suitcase photo with three floating chips */
+.wl-visual { position: relative; justify-self: end; width: 100%; max-width: 600px; padding: 36px 0 44px; }
+.wl-photo-card { overflow: hidden; border-radius: var(--radius-xl); box-shadow: 0 30px 80px rgba(30, 42, 74, 0.18); aspect-ratio: 5 / 4; }
+.wl-photo-card img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 40% 60%; }
+.wl-chip {
+  position: absolute; display: flex; align-items: center; gap: 12px;
+  padding: 10px 18px 10px 10px; border-radius: 22px;
+  background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(8px);
+  box-shadow: 0 14px 36px rgba(30, 42, 74, 0.16);
+}
+.wl-chip-text { display: flex; flex-direction: column; }
+.wl-chip-text b { font-size: 15px; font-weight: 600; color: var(--ink); white-space: nowrap; }
+.wl-chip-text small { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-size: 13px; color: var(--ink-muted); }
+/* 1. Greeting and the weather, top left */
+.wl-chip-weather { top: 0; left: -40px; background: linear-gradient(120deg, rgba(227, 241, 252, 0.95), rgba(238, 235, 252, 0.95)); }
+.wl-avatar {
+  flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+  background: var(--blush); font-weight: 600; color: var(--ink);
+}
+.wl-rain { display: inline-flex; color: var(--rain-ink); }
+.wl-chip-weather small { color: var(--rain-ink); font-weight: 600; }
+/* 2. A piece packed from the closet, right */
+.wl-chip-packed { top: 46%; right: -32px; }
+.wl-check { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--primary); color: var(--on-primary); }
+/* 3. The missing rain jacket, bottom left: the same yellow as the missing-piece card */
+.wl-chip-missing { bottom: 0; left: 24px; background: var(--alert-tint); }
+.wl-umbrella { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--surface-card); color: var(--alert-ink); }
+.wl-chip-missing b { color: var(--alert-ink); }
+.wl-chip-missing small { color: var(--alert-ink); opacity: 0.85; }
 
 /* How it works: the same pastel tiles as the home page */
 .wl-steps { max-width: 1280px; margin: 0 auto; padding: 96px 64px 48px; }
@@ -91,9 +82,11 @@
   .wl-title { font-size: 46px; }
   .wl-sub { font-size: 18px; }
   .wl-actions { flex-wrap: wrap; gap: 16px; }
-  .wl-preview { justify-self: center; }
-  .wl-below { grid-template-columns: minmax(0, 1fr); }
-  .wl-city { font-size: 32px; }
+  .wl-visual { justify-self: center; padding: 40px 0 48px; }
+  .wl-chip-weather { left: -4px; }
+  .wl-chip-packed { right: -4px; }
+  .wl-chip-missing { left: 8px; }
+  .wl-chip-text b { white-space: normal; }
   .wl-steps { padding: 48px 20px 24px; }
   .wl-steps-title { font-size: 34px; }
   .wl-tiles { grid-template-columns: minmax(0, 1fr); }
