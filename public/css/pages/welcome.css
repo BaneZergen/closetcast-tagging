@@ -55,7 +55,7 @@
 .wl-steps-title { margin: 0 0 32px; font: 300 48px/1.1 var(--font); letter-spacing: -0.5px; color: var(--ink); }
 .wl-tiles { gap: 20px; }
 .wl-tile { height: 360px; padding: 28px; }
-.wl-tile:hover { box-shadow: none; }
+.wl-tile:hover { box-shadow: none; transform: none; }   /* landing step tiles are not clickable */
 .wl-tile-top { display: flex; align-items: flex-start; justify-content: space-between; }
 .wl-step-no { font: 300 44px/1 var(--font); color: var(--ink); opacity: 0.35; }
 .wl-tile-title { font: 300 36px/1.1 var(--font); letter-spacing: -0.3px; }
