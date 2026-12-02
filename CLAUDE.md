@@ -24,7 +24,7 @@ Full project background (rubric, targets, data plan, timeline) is in `docs/close
 - `src/closetcast/trip.py` joins the pieces: `plan_trip(items, city, start, end)` returns the weather and the packing list.
 - `src/closetcast/api.py` is the web API (FastAPI): `POST /api/tag`, `POST /api/pack`, `GET /api/health`. `app.py` at the root is the Vercel entry point. These three routes store nothing.
 - Accounts, the saved closet and saved trips (added Dec 1, 2026) are in `accounts.py`, `pieces.py`, `places.py` and `trips.py`, with helpers in `auth.py`, `closet.py`, `tripplan.py`, `wording.py`, `web.py` and `db.py`. `db.py` uses Neon Postgres when `DATABASE_URL` is set and a local SQLite file otherwise. The reference for the front end is `docs/backend_api.md`.
-- `public/` is the front end: plain HTML, CSS and JavaScript modules, no build step. `app.py` serves it; on Vercel the CDN should answer first, which is not confirmed yet.
+- `public/` is the front end: plain HTML, CSS and JavaScript modules, no build step. `app.py` serves it. The pages load on Vercel (checked Dec 2, 2026); whether the CDN or the app answers them was not checked.
 - The base dependencies in `pyproject.toml` are only what the API needs, because Vercel installs them. Evaluation libraries go in the `eval` extra.
 ## Commands
 
@@ -70,7 +70,7 @@ As of Nov 21, 2026. Numbers trace to `results/report_dev_v0.6.csv`.
 - Cost per 20-item wardrobe from the test run: Haiku $0.011, Sonnet $0.18. The file is `results/cost_per_wardrobe.csv`.
 - Zane picked Haiku as the app's tagger on Nov 26, 2026. The model card is `docs/model_card.md`. Draft tagging slides are at https://claude.ai/artifact/BuoffWKh2zdAmqFgz4dpuB.
 - The web API is live at https://closetcast-tagging.vercel.app (Vercel project `closetcast-tagging`, team `run-buddy`). Every push to `main` deploys it. `ANTHROPIC_API_KEY` is set in Vercel, with a monthly spend limit on its Console workspace. Tested live on Nov 30, 2026: tag, pack, errors, and `/docs`. `CLOSETCAST_ALLOWED_ORIGINS` is not set yet, so any site can call it.
-- Accounts backend built Dec 1, 2026, not yet pushed, so the live site is still the three-route API. It stores each user's email, a password hash, confirmed labels, the tagger's original answer and one 600 px JPEG per piece. Tests run on SQLite only: nothing has run on Postgres, and the session cookie and same-origin check are untested on Vercel. `DATABASE_URL` is set in Vercel (Neon, Production and Preview) and takes effect on the next deployment.
+- Accounts, the saved closet, saved trips and the front end went live on Dec 2, 2026. The app stores each user's email, a password hash, confirmed labels, the tagger's original answer and one 600 px JPEG per piece. The database is Neon (`DATABASE_URL` in Vercel, Production and Preview, so previews share the production database). Checked live on Dec 2: every page loads, the app reached Neon and created its 8 tables, a request from another site gets 403, and a wrong sign-in gets 401. Not checked live yet: a full sign-up, the session cookie, a photo upload and a saved trip. The tests still run on SQLite only.
 - Deck failure examples (Haiku, from `results/test_failures_v0.6.csv`): `vy/waterrepellent_UVprotection.HEIC` for the false waterproof and `zane/IMG_7207.jpeg` for the missed heavy. Zane approved opening these two test photos on Nov 27, 2026, and they are in the draft slides. That approval covers only these two files.
 
 ## Style
