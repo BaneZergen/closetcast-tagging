@@ -62,7 +62,7 @@ function friendlyDays(message, days) {
     const last = runs[runs.length - 1];
     if (last && i === last[1] + 1) last[1] = i; else runs.push([i, i]);
   }
-  const parts = runs.map(([a, b]) => (a === b ? day(a) : b === a + 1 ? `${day(a)} and ${day(b)}` : `${day(a)}–${day(b)}`));
+  const parts = runs.map(([a, b]) => (a === b ? day(a) : `${day(a)}–${day(b)}`));
   const list = parts.length === 1 ? parts[0] : parts.slice(0, -1).join(", ") + " and " + parts[parts.length - 1];
   return "on " + list;
 }
@@ -270,7 +270,8 @@ function drawAlert(alert, days = []) {
   // A short title, then when it matters: "Rain expected on Thu and Sat–Sun."
   return el("section", { class: "alert-card alert-card-v2" }, [
     el("div", { class: "alert-head" }, [
-      el("div", { class: "alert-icon" }, icon(alert.type === "cold" ? "trip-thermo" : "trip-umbrella")),
+      // Same icon and tint as that day's weather tile: rain cloud (blue) or cold night (lavender).
+      el("div", { class: "alert-icon " + (alert.type === "cold" ? "is-cold" : "is-rain") }, icon(alert.type === "cold" ? "trip-snow" : "trip-rain")),
       el("div", {}, [
         el("p", { class: "alert-title", text: ALERT_TITLES[alert.type] || "Something is missing" }),
         el("p", { class: "alert-when", text: alertWhen(alert, days) }),

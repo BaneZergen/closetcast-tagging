@@ -231,3 +231,7 @@
 .alert-product-buy { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
 .alert-price { font: 600 16px var(--font); color: var(--ink); }
 .alert-see { height: 34px; padding: 0 14px; font-size: 13px; cursor: default; }
+
+/* Alert icon matches the weather tiles instead of warning yellow */
+.alert-card-v2 .alert-icon.is-rain { background: var(--baby-blue-soft); color: var(--rain-ink); }
+.alert-card-v2 .alert-icon.is-cold { background: var(--lavender-soft); color: var(--ink); }
