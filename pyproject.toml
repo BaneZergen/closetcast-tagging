@@ -13,6 +13,7 @@ dependencies = [
     "fastapi",
     "pillow",
     "pillow-heif",
+    "psycopg[binary]>=3.2",  # the Postgres driver, for the Neon database
     "python-dotenv",
     "requests",
 ]
@@ -20,7 +21,7 @@ dependencies = [
 [project.optional-dependencies]
 eval = ["numpy", "pandas", "scikit-learn"]  # the evaluation and the answer-key tools
 siglip = ["torch", "open_clip_torch", "transformers", "sentencepiece"]
-dev = ["pytest", "httpx"]
+dev = ["pytest", "httpx", "uvicorn"]  # uvicorn runs the site on a laptop
 
 [tool.vercel]
 entrypoint = "app:app"

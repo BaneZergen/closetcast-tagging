@@ -19,11 +19,26 @@ Every report also includes a blind-guess baseline that always answers the most c
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -e ".[dev,eval]"   # core plus the evaluation tools, about a minute
+pip install -e ".[dev,eval]"   # core, pytest and uvicorn, plus the evaluation tools, about a minute
 pip install -e ".[siglip]"     # open-source model, large download (torch)
 cp .env.example .env           # then paste your Anthropic API key into .env, or leave it blank and run `ant auth login`
-pytest -q                      # should say 34 passed
+pytest -q                      # should say 129 passed
 ```
+
+Only working on the site? `pip install -e ".[dev]"` is enough.
+
+## Run the site locally
+
+```bash
+uvicorn app:app --reload       # from the repo root, then open http://127.0.0.1:8000
+```
+
+- `http://127.0.0.1:8000/api/health` should answer, and `/docs` lists every endpoint.
+- Files in a `public/` folder at the repo root are served at `/`, on the same address as the API. The front end must be opened from this address, or sign-in and every change get 403.
+- Data goes in `closetcast.db` in the folder you started from. git ignores it. Delete it to start over.
+- Uploading a photo calls the real Claude API. The server reads `ANTHROPIC_API_KEY` from the shell or the `ant auth login` profile, not from `.env`.
+
+The front end's reference for every endpoint is `docs/backend_api.md`.
 
 ## Data
 
@@ -122,4 +137,6 @@ Exact-match rates are printed as secondary numbers only. "Always say no" scores 
 - The prompt is locked at v0.6. The final test run happened once, on Nov 21, 2026, for all four systems. Do not rerun it.
 - Claude Haiku 5.5 is the tagger the app uses. Results, known failures and cost are in `docs/model_card.md`.
 - To use the tagger from the weather step, the packing step or the app, read `docs/tagging_handoff.md`.
-- The web API for the site is `src/closetcast/api.py`. Run it with `uvicorn app:app --reload` (install `uvicorn` first). Vercel deploys it from `app.py` on every push to `main`.
+- The web API for the site is `src/closetcast/api.py`. Run it with `uvicorn app:app --reload` (see "Run the site locally"). Vercel deploys it from `app.py` on every push to `main`.
+
+The API now stores accounts, closet pieces and trips. Each piece keeps the confirmed tags, the tagger's original answer and one small display JPEG; the uploaded photo is not kept. The data lives in the database `src/closetcast/db.py` opens: Neon Postgres on Vercel, a local `closetcast.db` file otherwise. `POST /api/tag`, `POST /api/pack` and `GET /api/health` still store nothing. Every endpoint, and what is stored about a user, is in `docs/backend_api.md`.

@@ -22,14 +22,17 @@ Full project background (rubric, targets, data plan, timeline) is in `docs/close
 - `src/closetcast/wardrobe.py` is the handoff to the app: one flat record per photo. The format is in `docs/tagging_handoff.md`. Keep `examples/wardrobe_example.json` in sync.
 - `src/weather.py` and `src/packing.py` are Vy's files (Nov 30, 2026). `packing.py` is her second version from that evening (cold and rainy trips prefer jeans and closed shoes, slippers are never packed), unchanged. The only edit is the request timeout in `weather.py`, 60 to 15 seconds, which her handover asks for. Do not change the thresholds in them: her packing results depend on `RAIN_DAY_IN = 0.1`, `COLD_NIGHT_F = 40` and `FORECAST_RAIN_CUTOFF = 0.05`. If a different format is needed, convert around them.
 - `src/closetcast/trip.py` joins the pieces: `plan_trip(items, city, start, end)` returns the weather and the packing list.
-- `src/closetcast/api.py` is the web API (FastAPI): `POST /api/tag`, `POST /api/pack`, `GET /api/health`. `app.py` at the root is the Vercel entry point. The API stores nothing.
+- `src/closetcast/api.py` is the web API (FastAPI): `POST /api/tag`, `POST /api/pack`, `GET /api/health`. `app.py` at the root is the Vercel entry point. These three routes store nothing.
+- Accounts, the saved closet and saved trips (added Dec 1, 2026) are in `accounts.py`, `pieces.py`, `places.py` and `trips.py`, with helpers in `auth.py`, `closet.py`, `tripplan.py`, `wording.py`, `web.py` and `db.py`. `db.py` uses Neon Postgres when `DATABASE_URL` is set and a local SQLite file otherwise. The reference for the front end is `docs/backend_api.md`.
+- `public/` is the front end: plain HTML, CSS and JavaScript modules, no build step. Locally `app.py` serves it; on Vercel the CDN does.
 - The base dependencies in `pyproject.toml` are only what the API needs, because Vercel installs them. Evaluation libraries go in the `eval` extra.
 ## Commands
 
 ```bash
 pip install -e ".[dev,eval]"       # core plus pandas and scikit-learn for the evaluation
 pip install -e ".[siglip]"         # adds torch and open_clip for the open-source model
-pytest -q                          # 34 tests, no key or photos needed
+pytest -q                          # 129 tests, no key or photos needed
+uvicorn app:app                    # the site and API on http://127.0.0.1:8000 (real tagger: uploads cost money)
 
 python -m closetcast.run --backend claude --photo data/photos/zane/IMG_0001.jpg
 python -m closetcast.run --backend claude --set dev
@@ -67,6 +70,7 @@ As of Nov 21, 2026. Numbers trace to `results/report_dev_v0.6.csv`.
 - Cost per 20-item wardrobe from the test run: Haiku $0.011, Sonnet $0.18. The file is `results/cost_per_wardrobe.csv`.
 - Zane picked Haiku as the app's tagger on Nov 26, 2026. The model card is `docs/model_card.md`. Draft tagging slides are at https://claude.ai/artifact/BuoffWKh2zdAmqFgz4dpuB.
 - The web API is live at https://closetcast-tagging.vercel.app (Vercel project `closetcast-tagging`, team `run-buddy`). Every push to `main` deploys it. `ANTHROPIC_API_KEY` is set in Vercel, with a monthly spend limit on its Console workspace. Tested live on Nov 30, 2026: tag, pack, errors, and `/docs`. `CLOSETCAST_ALLOWED_ORIGINS` is not set yet, so any site can call it.
+- Accounts backend built Dec 1, 2026, not yet pushed, so the live site is still the three-route API. It stores each user's email, a password hash, confirmed labels, the tagger's original answer and one 600 px JPEG per piece. Tests run on SQLite only: nothing has run on Postgres, and the session cookie and same-origin check are untested on Vercel. `DATABASE_URL` is set in Vercel (Neon, Production and Preview) and takes effect on the next deployment.
 - Deck failure examples (Haiku, from `results/test_failures_v0.6.csv`): `vy/waterrepellent_UVprotection.HEIC` for the false waterproof and `zane/IMG_7207.jpeg` for the missed heavy. Zane approved opening these two test photos on Nov 27, 2026, and they are in the draft slides. That approval covers only these two files.
 
 ## Style

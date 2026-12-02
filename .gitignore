@@ -27,3 +27,10 @@ __pycache__/
 .pytest_cache/
 .ipynb_checkpoints/
 .DS_Store
+
+# The local SQLite database and its side files (they hold password hashes and photos)
+*.db
+*.db-*
+
+# Zane's own photos for trying uploads by hand. Never committed.
+New photos- Zane/

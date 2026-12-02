@@ -3,8 +3,11 @@
     POST /api/tag    body = one photo file                    -> one wardrobe record
     POST /api/pack   {"city", "start", "end", "items"}        -> {"weather", "packing", "attribution"}
     GET  /api/health                                          -> which model and prompt are live
+    GET  /api                                                 -> the API's name and where its docs are
 
-The API keeps nothing between requests: no photos, no labels, no accounts.
+The endpoints above keep nothing between requests. Accounts (accounts.py), the closet (pieces.py),
+city search (places.py) and saved trips (trips.py) are separate routers. Accounts, pieces, their
+photos and trips are stored in the database that db.py opens.
 Run locally from the repo root:  uvicorn app:app --reload
 """
 from __future__ import annotations
@@ -17,15 +20,17 @@ import anthropic
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from starlette.concurrency import run_in_threadpool
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import prompt, tag_claude
+from . import accounts, pieces, places, prompt, tag_claude, trips, web
 from .trip import plan_trip
 from .wardrobe import to_item
+from .web import ApiError, error
 
 MAX_PHOTO_BYTES = 4_000_000  # Vercel rejects request bodies over 4.5 MB
+BAD_SHAPE = "The request is missing a field or has the wrong shape."
 
 app = FastAPI(title="ClosetCast API")
 
@@ -33,6 +38,13 @@ app = FastAPI(title="ClosetCast API")
 # Set CLOSETCAST_ALLOWED_ORIGINS to the front end's address to stop other sites calling it.
 origins = [o.strip() for o in os.environ.get("CLOSETCAST_ALLOWED_ORIGINS", "*").split(",")]
 app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["*"], allow_headers=["*"])
+app.middleware("http")(web.add_headers)
+
+# New routers go here, next to this one.
+app.include_router(accounts.router)
+app.include_router(pieces.router)
+app.include_router(places.router)
+app.include_router(trips.router)
 
 _client = None
 
@@ -45,17 +57,34 @@ def get_client():
     return _client
 
 
-def error(status: int, message: str, retry: bool = False) -> JSONResponse:
-    """Every error has the same shape, so the site can show the message as text."""
-    return JSONResponse(status_code=status, content={"error": message, "retry": retry})
-
-
 @app.exception_handler(RequestValidationError)
 async def bad_request(request: Request, exc: RequestValidationError):
-    return error(400, "The request is missing a field or has the wrong shape.")
+    return error(400, BAD_SHAPE)
 
 
-@app.get("/")
+@app.exception_handler(ApiError)
+async def api_error(request: Request, exc: ApiError):
+    return error(exc.status, exc.message, exc.retry, exc.fields)
+
+
+@app.exception_handler(StarletteHTTPException)
+async def http_error(request: Request, exc: StarletteHTTPException):
+    """An unknown path (404) or a wrong method (405) gets the same error shape as everything else."""
+    if exc.status_code == 400:  # FastAPI could not read the body at all (bytes that are not UTF-8)
+        return error(400, BAD_SHAPE)
+    message = "We couldn't find that." if exc.status_code == 404 else "That request isn't supported."
+    return error(exc.status_code, message)
+
+
+@app.exception_handler(Exception)
+async def server_error(request: Request, exc: Exception):
+    response = error(500, "Something went wrong. Please try again.", retry=True)
+    web.set_headers(request.url.path, response)  # this answer skips the middleware
+    return response
+
+
+# The front end's home page is at /, so the API's own landing answer lives here.
+@app.get("/api")
 def home():
     return {"name": "ClosetCast API", "docs": "/docs"}
 

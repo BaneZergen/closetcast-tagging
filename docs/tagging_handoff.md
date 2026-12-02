@@ -199,11 +199,17 @@ A photo the tagger cannot read is not an error. It comes back as a normal record
 - **Photo size.** Phone photos are several megabytes. The tagger shrinks every photo to 1568 pixels on the long side anyway, so shrinking in the browser before upload makes tagging faster and loses nothing.
 - **HEIC previews.** The backend accepts HEIC, but most browsers other than Safari cannot display it. Plan a fallback thumbnail for those files.
 - **Formality.** Packing does not use it. The confirm screen can hide it.
-- **The front end holds the closet.** The backend keeps nothing between requests: no accounts, no saved photos, no saved labels. Whether the closet survives a page reload is a front-end decision.
+- **The backend holds the closet.** Accounts, closet pieces (labels plus a small display JPEG; the original photo is not kept) and trips are stored in the database `src/closetcast/db.py` opens: Neon Postgres on Vercel, a local `closetcast.db` file otherwise. The endpoints for them are under `/api/auth`, `/api/me`, `/api/pieces`, `/api/places` and `/api/trips`. Every one of them, with real example answers and exact error messages, is in `docs/backend_api.md`. These include the profile photo (`PUT`, `GET` and `DELETE /api/me/avatar`) and the "New forecast" banner's answer (`POST /api/trips/{id}/forecast-change` with `{"action": "keep"}` or `{"action": "remove"}`). The three endpoints above still store nothing.
+- **Points to know** (all also in `docs/backend_api.md`).
+  - A trip item's `group` can be `""`: a piece the user added to the trip and later cleared the type on. Show it under Accessories, the same rule as closet pieces. It sorts last.
+  - `GET /api/places` takes "City, state" as the form asks. Only the city goes to the geocoder; the text after the comma ("Maine", "ME", "US") keeps the matching towns.
+  - `POST /api/trips/{id}/refresh` can take over a minute on a slow day, typical-weather trips most of all. Treat any non-JSON or aborted answer as H2 with "Try again", and set no client timeout under about 60 seconds. Before a demo, open the demo trip once so a weather snapshot is stored; `GET /api/trips/{id}` makes no weather call.
+  - A burst of sign-ins at the same moment gets at most ten password checks per email, and every try counts toward the lock, refused ones included. Someone who keeps trying keeps the email locked; an open session is not affected.
 - **Demo flow.** The demo loads a pre-tagged wardrobe, tags one item live, takes a city from the judges, shows the list, then shows a softshell being wrongly tagged and caught on the confirm screen. The UI needs a way to load a saved wardrobe.
 
 ## Not done yet
 
-- The API accepts calls from any site for now. Once the front end has an address, the API will be limited to it.
+- `POST /api/tag` and `POST /api/pack` accept calls from any site for now (`CLOSETCAST_ALLOWED_ORIGINS` is not set). The account, closet and trip endpoints already refuse changes sent from another site, so the front end must be served from the API's own address.
+- The account, closet and trip endpoints have run only on SQLite, in the tests and on a laptop. They have not yet been checked on the deployed site with Neon Postgres.
+- There is no way in the app to delete an account or change a password or email.
 - The team has not confirmed the targets (85% recall on heavy and on waterproof, 90% waterproof precision).
-- Whether the app stores photos or only labels is not decided in code.

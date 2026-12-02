@@ -41,10 +41,10 @@ The weakest groups are heavy warmth on unisex items (3 of 7) and on shoes (1 of 
 
 **Cost and speed.** About $0.011 for a 20-item wardrobe and 1.9 seconds per photo, at Anthropic list prices checked Nov 26, 2026.
 
-**Privacy.** Photos are sent to Anthropic's API to be labeled.
+**Privacy.** Photos are sent to Anthropic's API to be labeled. The app stores each user's email, a password hash, the labels the user confirmed, the tagger's original answer, and one small JPEG per piece (600 px, with the phone's location data removed). The original upload is not kept.
 
 ## Open items
 
 - The targets are proposed and not yet confirmed by the team.
 - Add Anthropic's data-retention terms from https://platform.claude.com/docs/en/manage-claude/api-and-data-retention.
-- Confirm with the app owner that the app stores labels and not photos, and how the confirm step orders tags.
+- Confirm with the app owner how the confirm step orders tags.
