@@ -8,3 +8,4 @@
 .profile-formats { margin: 8px 0 0; font-size: 13px; color: var(--ink-muted); }
 .profile-signout { margin-top: auto; }
 
+.profile-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }

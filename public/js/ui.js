@@ -151,7 +151,7 @@ function focusables(root) {
 }
 
 // Shared by openPanel and openModal: backdrop, Escape, focus in and back, page lock.
-function openLayer(box, { onClose, closeOnScrim = true, initialFocus } = {}) {
+function openLayer(box, { onClose, beforeClose, closeOnScrim = true, initialFocus } = {}) {
   const returnTo = document.activeElement;
   const scrim = el("div", { class: "scrim", "aria-hidden": "true" });
   let closed = false;
@@ -160,6 +160,8 @@ function openLayer(box, { onClose, closeOnScrim = true, initialFocus } = {}) {
     element: box,
     close(reason = "close") {
       if (closed) return;
+      // beforeClose can keep the layer open (e.g. unsaved edits). "force" always closes.
+      if (beforeClose && reason !== "force" && beforeClose(reason) === false) return;
       closed = true;
       openLayers.splice(openLayers.indexOf(layer), 1);
       document.removeEventListener("keydown", onKey, true);
@@ -202,7 +204,7 @@ const nextId = (prefix) => `${prefix}-${++layerCount}`;
 // Side panel (E1, J1, I14, I15). Returns {element, body, foot, close}.
 //   title: string; body, foot: nodes; variant: "cream" | "narrow" | "";
 //   headExtra: nodes placed under the title; onClose(reason).
-export function openPanel({ title, body = [], foot = null, variant = "", headExtra = null, onClose, initialFocus } = {}) {
+export function openPanel({ title, body = [], foot = null, variant = "", headExtra = null, onClose, beforeClose, initialFocus } = {}) {
   const titleId = nextId("panel-title");
   const bodyEl = el("div", { class: "panel-body" }, body);
   const footEl = foot ? el("div", { class: "panel-foot" }, foot) : null;
@@ -218,7 +220,7 @@ export function openPanel({ title, body = [], foot = null, variant = "", headExt
     bodyEl,
     footEl,
   ]);
-  const layer = openLayer(box, { onClose, initialFocus });
+  const layer = openLayer(box, { onClose, beforeClose, initialFocus });
   closeBtn.addEventListener("click", () => layer.close("button"));
   return { element: box, body: bodyEl, foot: footEl, close: layer.close };
 }

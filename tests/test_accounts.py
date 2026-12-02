@@ -104,6 +104,16 @@ def test_production_cookie_is_read_back_by_its_own_name(site, maya, monkeypatch)
     assert rows("SELECT user_id FROM sessions") == []
 
 
+def test_signup_works_without_a_username(site, maya):
+    """The sign-up form no longer asks for a username (Dec 2, 2026)."""
+    no_username = {k: v for k, v in maya.items() if k != "username"}
+    response = site.post("/api/auth/signup", json=no_username)
+    assert response.status_code == 201
+    assert response.json()["user"]["first_name"] == "Maya" and response.json()["user"]["username"] == ""
+    blank = site.post("/api/auth/signup", json={**no_username, "email": "other@example.com", "username": "  "})
+    assert blank.status_code == 201
+
+
 def test_signup_reports_every_bad_field_at_once(signed_in, maya):
     bad = {"first_name": "   ", "last_name": "", "username": "a b",
            "email": "  MAYA@Example.com ", "password": "short"}

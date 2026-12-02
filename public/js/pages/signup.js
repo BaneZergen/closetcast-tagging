@@ -6,7 +6,7 @@ const HOME = "/index.html";
 const form = document.getElementById("signup-form");
 const errorBox = document.getElementById("form-error");
 const submit = form.querySelector('button[type="submit"]');
-const FIELDS = ["first_name", "last_name", "username", "email", "password"];
+const FIELDS = ["first_name", "last_name", "email", "password"];
 
 setUpPasswordToggles(form);
 

@@ -27,7 +27,7 @@ PROFILE_COLUMNS = ("first_name", "last_name", "username", "runs", "welcome_seen"
 class SignUp(web.Body):
     first_name: str
     last_name: str
-    username: str
+    username: str = ""  # no longer asked for (Dec 2, 2026); still accepted from older clients
     email: str
     password: str
 
@@ -147,6 +147,8 @@ def with_cookie(content: dict, token: str, status: int) -> JSONResponse:
 @router.post("/api/auth/signup")
 def signup(body: SignUp, request: Request):
     values = trimmed(body.model_dump())
+    if not values["username"]:
+        del values["username"]  # left blank: skip its check and store an empty username
     try:
         with db.connect() as conn:
             fields = check_signup(conn, values)
@@ -158,7 +160,7 @@ def signup(body: SignUp, request: Request):
             conn.run(
                 "INSERT INTO users (id, email, username, first_name, last_name, password_hash, created_at)"
                 " VALUES (?, ?, ?, ?, ?, ?, ?)",
-                [user_id, values["email"], values["username"], values["first_name"], values["last_name"],
+                [user_id, values["email"], values.get("username", ""), values["first_name"], values["last_name"],
                  auth.hash_password(values["password"]), db.iso(db.now())])
             token = start_session(conn, user_id, request)
             content = me_json(conn, load_user(conn, user_id))

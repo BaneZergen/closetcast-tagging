@@ -1,8 +1,8 @@
 // Profile panel (J1). openProfile(user, { onChanged })
-// Name fields save when they lose focus, the cold/warm choice saves when picked, the picture on upload or remove.
-// onChanged({user, closet}) runs after each save so the top bar can redraw.
+// Names and the cold/warm choice save together with Save; Cancel puts them back. The picture saves on upload or remove.
+// Closing with unsaved edits asks first. onChanged({user, closet}) runs after each save so the top bar can redraw.
 import { updateMe, uploadAvatar, deleteAvatar } from "../api.js";
-import { el, icon, openPanel, setWorking, showFieldErrors, toast, isSupportedPhoto, shrinkPhoto } from "../ui.js";
+import { el, icon, openPanel, openModal, setWorking, showFieldErrors, clearFieldErrors, toast, isSupportedPhoto, shrinkPhoto } from "../ui.js";
 import { signOutAndLeave } from "../shell.js";
 import { homeIcon } from "../pages/home-icons.js";
 
@@ -76,13 +76,17 @@ export function openProfile(user, { onChanged = () => {} } = {}) {
     }
   }
 
-  // ---------- Name fields ----------
+  // ---------- Names and cold / warm: edited here, saved together ----------
+  const NAME_FIELDS = [["first_name", "First name", "Enter your first name."], ["last_name", "Last name", "Enter your last name."]];
+  const inputs = {};
+  let runs = current.runs;                  // the picked choice, saved or not
+
   function nameField(name, label) {
-    const input = el("input", { class: "field", id: "profile-" + name, name, type: "text", value: current[name] || "", autocomplete: "off" });
-    saved[name] = input.value;
-    input.addEventListener("blur", () => saveField(input));
-    input.addEventListener("keydown", (event) => { if (event.key === "Enter") input.blur(); });
-    input.addEventListener("input", () => clearOne(input));   // an error goes away as soon as the field is edited
+    const input = el("input", { class: "field", id: "profile-" + name, name, type: "text", value: current[name] || "",
+      maxlength: "40", autocomplete: "off" });
+    input.addEventListener("input", () => { clearOne(input); refresh(); });   // an error goes away as soon as the field is edited
+    input.addEventListener("keydown", (event) => { if (event.key === "Enter") onSave(); });
+    inputs[name] = input;
     return el("div", {}, [el("label", { class: "label", for: input.id, text: label }), el("div", { class: "field-wrap" }, input)]);
   }
 
@@ -92,40 +96,81 @@ export function openProfile(user, { onChanged = () => {} } = {}) {
     form.querySelector("#" + input.id + "-err")?.remove();
   }
 
-  async function saveField(input) {
-    const name = input.name;
-    if (input.value === saved[name]) return;
-    const sent = input.value;
-    const before = saved[name];
-    saved[name] = sent;                     // set first so a second blur (or closing) does not send it twice
+  // What would be sent: only the values that differ from the saved account.
+  function changes() {
+    const out = {};
+    for (const [name] of NAME_FIELDS) {
+      if (inputs[name].value.trim() !== (current[name] || "")) out[name] = inputs[name].value.trim();
+    }
+    if (runs !== current.runs) out.runs = runs;
+    return out;
+  }
+  const isDirty = () => Object.keys(changes()).length > 0;
+
+  const choiceButtons = RUNS.map(([value, label]) => el("button", {
+    class: "choice", type: "button", "aria-pressed": String(runs === value), dataset: { value }, text: label,
+    on: { click: () => { runs = value; markRuns(); refresh(); } },
+  }));
+  const markRuns = () => choiceButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.value === runs)));
+
+  const saveButton = el("button", { class: "btn btn-block", type: "button", disabled: true, on: { click: () => onSave() } },
+    el("span", { text: "Save" }));
+  const cancelButton = el("button", { class: "btn btn-secondary btn-block", type: "button", disabled: true,
+    on: { click: () => resetEdits() } }, el("span", { text: "Cancel" }));
+  const actions = el("div", { class: "profile-actions" }, [cancelButton, saveButton]);
+
+  // Save and Cancel only light up once something has changed.
+  function refresh() {
+    const dirty = isDirty();
+    saveButton.disabled = !dirty;
+    cancelButton.disabled = !dirty;
+  }
+
+  function resetEdits() {
+    clearFieldErrors(form);
+    for (const [name] of NAME_FIELDS) inputs[name].value = current[name] || "";
+    runs = current.runs;
+    markRuns();
+    refresh();
+  }
+
+  // First and last name are required; checked here so the message shows before anything is sent.
+  function checkNames() {
+    const fields = {};
+    for (const [name, , message] of NAME_FIELDS) if (!inputs[name].value.trim()) fields[name] = message;
+    return fields;
+  }
+
+  async function onSave() {
+    const body = changes();
+    if (!Object.keys(body).length) return true;
+    const missing = checkNames();
+    if (Object.keys(missing).length) { showFieldErrors(form, missing); return false; }
+    setWorking(saveButton, true);
     try {
-      accept(await updateMe({ [name]: sent }));
-      input.value = saved[name] = current[name];   // the server trims spaces
+      accept(await updateMe(body));
+      resetEdits();                         // fields now show what the server stored (it trims spaces)
       drawAvatar();                         // initials may have changed
+      toast("Profile saved");
+      return true;
     } catch (error) {
-      saved[name] = before;
       if (error.fields) showFieldErrors(form, error.fields);
       else toast(error.message, { error: true });
+      return false;
+    } finally {
+      setWorking(saveButton, false);
     }
   }
 
-  // ---------- Cold / warm ----------
-  const choiceButtons = RUNS.map(([value, label]) => el("button", {
-    class: "choice", type: "button", "aria-pressed": String(current.runs === value), dataset: { value }, text: label,
-    on: { click: () => pickRuns(value) },
-  }));
-
-  async function pickRuns(value) {
-    const before = current.runs;
-    markRuns(value);
-    try {
-      accept(await updateMe({ runs: value }));
-    } catch (error) {
-      markRuns(before);
-      toast(error.message, { error: true });
-    }
+  // Closing with unsaved edits: ask before throwing them away.
+  function confirmLeave() {
+    const keep = el("button", { class: "btn btn-secondary", type: "button" }, el("span", { text: "Keep editing" }));
+    const discard = el("button", { class: "btn", type: "button" }, el("span", { text: "Discard" }));
+    const dialog = openModal({ title: "Discard your changes?", text: "Your edits to your profile haven't been saved.",
+      actions: [keep, discard], alert: true });
+    keep.addEventListener("click", () => dialog.close("button"));
+    discard.addEventListener("click", () => { dialog.close("button"); resetEdits(); panel.close("force"); });
   }
-  const markRuns = (value) => choiceButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.value === value)));
 
   // ---------- Layout (J1) ----------
   drawAvatar();
@@ -139,11 +184,11 @@ export function openProfile(user, { onChanged = () => {} } = {}) {
       ]),
     ]),
     el("div", { class: "field-row" }, [nameField("first_name", "First name"), nameField("last_name", "Last name")]),
-    nameField("username", "Username"),
     el("div", {}, [
       el("p", { class: "label", text: "Do you run cold, warm, or just right?" }),
       el("div", { class: "choices", role: "group", "aria-label": "Do you run cold, warm, or just right?" }, choiceButtons),
     ]),
+    actions,
     el("button", { class: "btn btn-secondary btn-block profile-signout", type: "button", on: { click: signOutAndLeave } }, [
       icon("signout"), el("span", { text: "Sign out" }),
     ]),
@@ -153,8 +198,8 @@ export function openProfile(user, { onChanged = () => {} } = {}) {
     title: "Profile",
     variant: "narrow",
     body: form,
-    // Escape or a click outside leaves no blur event, so save any edited field on the way out.
-    onClose: () => form.querySelectorAll("input.field").forEach((input) => saveField(input)),
+    // Escape, the X or a click outside: ask first if there are unsaved edits.
+    beforeClose: () => { if (!isDirty()) return true; confirmLeave(); return false; },
   });
   panel.body.classList.add("profile-body");
   return panel;

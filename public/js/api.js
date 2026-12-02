@@ -1,7 +1,7 @@
 // api.js: one function per backend endpoint (backend spec, section 4).
 //
 // Accounts
-//   signUp({first_name, last_name, username, email, password}) -> {user, closet}
+//   signUp({first_name, last_name, email, password}) -> {user, closet}
 //   signIn({email, password})                                  -> {user, closet}
 //   signOut()                                                  -> {ok}
 //   getMe({redirectOn401 = true} = {})                         -> {user, closet}

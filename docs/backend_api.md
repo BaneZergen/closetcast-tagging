@@ -57,7 +57,7 @@ The code: `src/closetcast/accounts.py`, `pieces.py`, `places.py` and `trips.py` 
 
 | Method | Path | Session | Request | Success |
 |---|---|---|---|---|
-| POST | `/api/auth/signup` | no | JSON: `first_name`, `last_name`, `username`, `email`, `password` | 201 `{user, closet}` and the cookie |
+| POST | `/api/auth/signup` | no | JSON: `first_name`, `last_name`, `email`, `password` (`username` optional, no longer asked for) | 201 `{user, closet}` and the cookie |
 | POST | `/api/auth/signin` | no | JSON: `email`, `password` | 200 `{user, closet}` and the cookie |
 | POST | `/api/auth/signout` | no | none | 200 `{ok}`, cookie cleared |
 | GET | `/api/me` | yes | none | 200 `{user, closet}` |
