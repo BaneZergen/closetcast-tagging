@@ -14,4 +14,13 @@ public = Path(__file__).parent / "public"
 if public.exists():
     from fastapi.staticfiles import StaticFiles
 
-    app.mount("/", StaticFiles(directory=public, html=True))
+    class FreshStaticFiles(StaticFiles):
+        """Browsers check for a newer copy on every load (a cheap 304 when nothing changed),
+        so an edited page, style sheet or script shows up on a normal refresh."""
+
+        def file_response(self, *args, **kwargs):
+            response = super().file_response(*args, **kwargs)
+            response.headers["Cache-Control"] = "no-cache"
+            return response
+
+    app.mount("/", FreshStaticFiles(directory=public, html=True))
