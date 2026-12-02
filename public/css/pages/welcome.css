@@ -51,18 +51,24 @@
 .wl-mock-list b { font-weight: 600; font-size: 15px; color: var(--ink); }
 .wl-mock-list small { font-size: 13px; color: var(--ink-muted); }
 
-/* How it works */
-.wl-steps {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px;
-  max-width: 1280px; margin: 0 auto; padding: 72px 64px 40px;
-}
-.wl-step { padding: 28px; border-radius: var(--radius-lg); background: var(--surface-card); }
-.wl-num {
-  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
-  background: var(--lavender-soft); font-weight: 600; color: var(--ink);
-}
-.wl-step h2 { margin: 18px 0 6px; font: 500 22px/1.3 var(--font); color: var(--ink); }
-.wl-step p { margin: 0; font-size: 16px; line-height: 1.5; color: var(--ink-soft); }
+/* How it works: the same pastel tiles as the home page */
+.wl-steps { max-width: 1280px; margin: 0 auto; padding: 96px 64px 48px; }
+.wl-steps-title { margin: 0 0 32px; font: 300 48px/1.1 var(--font); letter-spacing: -0.5px; color: var(--ink); }
+.wl-tiles { gap: 20px; }
+.wl-tile { height: 360px; padding: 28px; }
+.wl-tile:hover { box-shadow: none; }
+.wl-tile-top { display: flex; align-items: flex-start; justify-content: space-between; }
+.wl-step-no { font: 300 44px/1 var(--font); color: var(--ink); opacity: 0.35; }
+.wl-tile-title { font: 300 36px/1.1 var(--font); letter-spacing: -0.3px; }
+.wl-tile .tile-sub { margin-top: 10px; max-width: 300px; font-size: 16px; line-height: 1.45; color: var(--ink-soft); }
+.wl-tile .tile-icon { background: rgba(255, 255, 255, 0.7); }
+/* Lavender tile, with blobs like the closet tile */
+.wl-tile-lavender { background: var(--lavender); }
+.wl-tile-lavender .blob:nth-of-type(1) { right: -90px; top: -90px; width: 260px; height: 220px; background: var(--baby-blue); filter: blur(60px); opacity: 0.8; }
+.wl-tile-lavender .blob:nth-of-type(2) { left: -80px; bottom: -100px; width: 240px; height: 200px; background: var(--lavender-soft); filter: blur(50px); opacity: 1; }
+/* Blue tile: a soft lavender corner and a pale bottom glow */
+.tile-plan.wl-tile .blob:nth-of-type(1) { right: -100px; top: -100px; width: 260px; height: 220px; background: var(--lavender); filter: blur(60px); opacity: 0.7; }
+.tile-plan.wl-tile .blob:nth-of-type(2) { left: -80px; bottom: -110px; width: 260px; height: 200px; background: var(--baby-blue-soft); filter: blur(50px); opacity: 1; }
 .wl-foot { max-width: 1280px; margin: 0 auto; padding: 8px 64px 40px; font-size: 13px; }
 
 @media (max-width: 959px) {
@@ -72,6 +78,9 @@
   .wl-sub { font-size: 18px; }
   .wl-actions { flex-wrap: wrap; gap: 16px; }
   .wl-mock { justify-self: center; transform: none; }
-  .wl-steps { grid-template-columns: minmax(0, 1fr); padding: 40px 20px 24px; }
+  .wl-steps { padding: 48px 20px 24px; }
+  .wl-steps-title { font-size: 34px; }
+  .wl-tiles { grid-template-columns: minmax(0, 1fr); }
+  .wl-tile { height: 240px; }
   .wl-foot { padding: 8px 20px 32px; }
 }
