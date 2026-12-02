@@ -45,8 +45,8 @@ const GROUPS = [
 // Example suggestions until a retailer is connected (labeled "Example" on the card).
 // Prices checked Dec 2, 2026: Arc'teryx via REI, Uniqlo on uniqlo.com (a limited-time price).
 const EXAMPLE_PRODUCTS = {
-  rain: { brand: "Arc'teryx", name: "Beta Jacket", note: "Gore-Tex, fully waterproof", price: "$400" },
-  cold: { brand: "Uniqlo", name: "Hybrid Down Parka", note: "Warm down fill", price: "$149.90" },
+  rain: { brand: "Arc'teryx", name: "Beta Jacket", note: "Gore-Tex, fully waterproof", price: "$400", photo: "/img/products/rain.jpg" },
+  cold: { brand: "Uniqlo", name: "Hybrid Down Parka", note: "Warm down fill", price: "$149.90", photo: "/img/products/cold.jpg" },
 };
 
 // "Wed Feb 3, Fri Feb 5, Sat Feb 6" -> "Wed and Fri–Sat"; all trip days -> "every day".
@@ -282,6 +282,7 @@ function drawAlert(alert, days = []) {
     el("div", { class: "alert-shop" }, [
       el("p", { class: "alert-shop-label" }, ["Or get one ", el("span", { class: "alert-example", text: "Example" })]),
       el("div", { class: "alert-product" }, [
+        el("img", { class: "alert-product-photo", src: product.photo, alt: `${product.brand} ${product.name}` }),
         el("div", { class: "alert-product-text" }, [
           el("span", { class: "alert-brand", text: product.brand }),
           el("span", { class: "alert-shop-name", text: product.name }),
