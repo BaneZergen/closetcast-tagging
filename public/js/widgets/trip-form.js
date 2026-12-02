@@ -59,7 +59,7 @@ export function mountTripForm(container, { closet, compact = false } = {}) {
   const listId = "trip-city-list";
   const cityInput = el("input", {
     id: "trip-city", class: "field field-with-icon", name: "city", type: "text", autocomplete: "off",
-    placeholder: "City and state, e.g. Portland, Maine", disabled: closetEmpty,
+    placeholder: "City and state, e.g. Portland, Maine",
     role: "combobox", "aria-autocomplete": "list", "aria-expanded": "false", "aria-controls": listId,
   });
   const cityList = el("ul", { id: listId, class: "listbox trip-suggestions", role: "listbox", "aria-label": "Cities", hidden: true });
@@ -67,7 +67,7 @@ export function mountTripForm(container, { closet, compact = false } = {}) {
 
   const datesInput = el("input", {
     id: "trip-dates", class: "field field-with-icon", name: "dates", type: "text", readonly: true,
-    autocomplete: "off", placeholder: "Choose dates", disabled: closetEmpty,
+    autocomplete: "off", placeholder: "Choose dates",
     "aria-haspopup": "dialog", "aria-expanded": "false",
   });
   const datesWrap = el("div", { class: "field-wrap trip-dates-wrap" }, [
@@ -81,8 +81,19 @@ export function mountTripForm(container, { closet, compact = false } = {}) {
   }, [el("span", { text: "Pack from my closet" })]);
   const submitError = el("div", { class: "trip-error-slot", "aria-live": "polite" });
 
+  // City and dates can be filled in anyway; only the button waits for saved pieces.
+  // Uploaded but unsaved pieces (drafts) get their own line, since that is the easiest way to get stuck.
+  const drafts = (closet && closet.drafts) || 0;
   const closetHint = closetEmpty
-    ? el("p", { class: "trip-closet-hint" }, [icon("tf-info", { size: 18 }), CLOSET_EMPTY_MESSAGE])
+    ? el("p", { class: "trip-closet-hint" }, [
+        icon("tf-info", { size: 18 }),
+        el("span", {}, [
+          drafts
+            ? `You have ${drafts} ${drafts === 1 ? "piece" : "pieces"} waiting to be saved. `
+            : CLOSET_EMPTY_MESSAGE + " ",
+          el("a", { class: "link link-strong", href: "/add.html", text: drafts ? "Finish saving →" : "Add pieces →" }),
+        ]),
+      ])
     : null;
 
   const form = el("form", { class: "trip-form" + (compact ? " trip-form-compact" : ""), novalidate: true }, [
@@ -287,7 +298,7 @@ export function mountTripForm(container, { closet, compact = false } = {}) {
   phone.addEventListener("change", () => state.calendar && state.calendar.setMonths(compactCalendar() ? 1 : 2));
 
   function openCalendar() {
-    if (closetEmpty || state.calendarOpen) return;
+    if (state.calendarOpen) return;
     if (!state.place) { cityInput.focus(); return; }   // "today" depends on the city, so the city comes first
     state.calendarOpen = true;
     state.calendar.setRange(state.start, state.end);

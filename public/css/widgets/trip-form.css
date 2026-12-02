@@ -29,7 +29,6 @@
   font-size: 16px; color: var(--ink-soft);
 }
 .trip-closet-hint svg { flex: none; }
-.trip-form:has(.trip-closet-hint) .label { color: var(--ink-muted); }
 
 /* Home page: the form in its own white card (C1) */
 .trip-form-card {
