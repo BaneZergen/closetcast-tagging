@@ -24,6 +24,8 @@ Object.assign(ICONS, {
   "trip-cloud": { paths: ["M7 18a4 4 0 0 1-.6-8A6 6 0 0 1 18 9.5a3.5 3.5 0 0 1-.5 8.5z"] },
   "trip-rain": { paths: ["M7 15a4 4 0 0 1-.6-8A6 6 0 0 1 18 6.5a3.5 3.5 0 0 1-.5 8.5z", "M8 18l-1 3M12 18l-1 3M16 18l-1 3"] },
   "trip-snow": { paths: ["M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"] },
+  // Cold nights use a chilly-wind glyph: below 40°F is cold, not snow.
+  "trip-wind": { paths: ["M3 8.5h10.5a2.75 2.75 0 1 0-2.75-2.75", "M3 12.5h15.5a2.75 2.75 0 1 1-2.75 2.75", "M3 16.5h7"] },
   "trip-sun": { paths: ["M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"], circles: [[12, 12, 4]] },
   "trip-thermo": { paths: ["M10 14.5V5a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0z"] },
   "trip-umbrella": { paths: ["M4 12a8 8 0 0 1 16 0z", "M12 12v6a2 2 0 0 0 4 0"] },
@@ -209,7 +211,7 @@ function drawHeader(trip, days) {
 
 // ---------- Day cards ----------
 
-const DAY_ICON = { rain: "trip-rain", cold: "trip-snow", mild: "trip-sun", cool: "trip-cloud" };
+const DAY_ICON = { rain: "trip-rain", cold: "trip-wind", mild: "trip-sun", cool: "trip-cloud" };
 
 function drawDay(day, typical) {
   const kind = DAY_ICON[day.kind] ? day.kind : "cool";
@@ -273,7 +275,7 @@ function drawAlert(alert, days = []) {
   return el("section", { class: "alert-card alert-card-v2" }, [
     el("div", { class: "alert-head" }, [
       // Same icon and tint as that day's weather tile: rain cloud (blue) or cold night (lavender).
-      el("div", { class: "alert-icon " + (alert.type === "cold" ? "is-cold" : "is-rain") }, icon(alert.type === "cold" ? "trip-snow" : "trip-rain")),
+      el("div", { class: "alert-icon " + (alert.type === "cold" ? "is-cold" : "is-rain") }, icon(alert.type === "cold" ? "trip-wind" : "trip-rain")),
       el("div", {}, [
         el("p", { class: "alert-title", text: ALERT_TITLES[alert.type] || "Something is missing" }),
         el("p", { class: "alert-when", text: alertWhen(alert, days) }),
