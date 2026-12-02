@@ -287,11 +287,18 @@ export function mountTripForm(container, { closet, compact = false } = {}) {
   const phone = window.matchMedia(PHONE_QUERY);
   const compactCalendar = () => compact || phone.matches;   // one month on small screens
 
-  // Built when a city is picked, because the first day that can be chosen is "today" in that city.
+  // "Today" is the city's own date once a city is picked; before that, the browser's date.
+  // Picking the city afterwards tightens the limits (applyPlaceLimits) and drops dates that no longer fit.
+  function todayIso() {
+    if (state.place) return state.place.today;
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  }
+
   function ensureCalendar() {
     if (state.calendar) return;
     state.calendar = createCalendar({
-      min: state.place.today, max: addDays(state.place.today, MAX_DAYS_AHEAD),
+      min: todayIso(), max: addDays(todayIso(), MAX_DAYS_AHEAD),
       maxDays: MAX_TRIP_DAYS, months: compactCalendar() ? 1 : 2,
       onPick(start, end) {
         state.start = start; state.end = end;
@@ -305,10 +312,10 @@ export function mountTripForm(container, { closet, compact = false } = {}) {
 
   function openCalendar() {
     if (state.calendarOpen) return;
-    if (!state.place) { cityInput.focus(); return; }   // "today" depends on the city, so the city comes first
+    ensureCalendar();                 // dates can come before the city
     state.calendarOpen = true;
     state.calendar.setRange(state.start, state.end);
-    state.calendar.showMonthOf(state.start || state.place.today);
+    state.calendar.showMonthOf(state.start || todayIso());
     state.calendar.element.hidden = false;
     datesInput.setAttribute("aria-expanded", "true");
     document.addEventListener("pointerdown", onOutsidePointer, true);
