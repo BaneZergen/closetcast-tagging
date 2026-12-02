@@ -16,8 +16,16 @@
 .trip-dates-wrap .calendar { position: absolute; left: 0; right: 0; top: calc(100% + 8px); z-index: 3; }
 
 /* "Live forecast" or "Typical weather" note (G3, G4) */
-.trip-note { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; font-size: 16px; color: var(--ink-soft); }
-.trip-note .badge { height: 26px; padding: 0 10px; font-size: 13px; white-space: nowrap; }
+.trip-note {
+  display: flex; align-items: flex-start; gap: 10px; margin: 10px 0 0; padding: 10px 14px;
+  border-radius: 14px; font-size: 14px; line-height: 1.4; color: var(--ink-soft);
+}
+.trip-note svg { flex: none; margin-top: 1px; }
+.trip-note strong { font-weight: 600; color: var(--ink); }
+.trip-note.is-live { background: var(--baby-blue-soft); }
+.trip-note.is-live svg { color: var(--rain-ink); }
+.trip-note.is-typical { background: var(--lavender-soft); }
+.trip-note.is-typical svg { color: var(--ink); }
 
 /* Reserve nothing when empty; the messages take their own line when they appear */
 .trip-error-slot:empty { display: none; }
