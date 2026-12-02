@@ -234,8 +234,10 @@ export function drawDays(trip, { page = 0, size = 7, onPage }) {
   const typical = trip.source === "typical";
   const total = trip.days.length;
   if (total <= size) {
+    // Typical-weather tiles are wider so "Rain in 2 of the last 5 years" fits on one line.
+    const tileWidth = typical ? 236 : 190;
     return el("div", { class: "day-strip trip-days", style: {
-      gridTemplateColumns: `repeat(${total}, minmax(0, 1fr))`, maxWidth: `${total * 190}px` } },
+      gridTemplateColumns: `repeat(${total}, minmax(0, 1fr))`, maxWidth: `${total * tileWidth}px` } },
       trip.days.map((day) => drawDay(day, typical)));
   }
   const first = firstDayOf(page, size, total);
