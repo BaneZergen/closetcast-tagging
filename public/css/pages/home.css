@@ -1,0 +1,75 @@
+/* Home page (C1 to C5, M4) and the two pop-ups it opens: welcome (B1 to B3) and profile (J1). */
+
+/* ---------- C1: new user ---------- */
+.home-first-run { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 20px; }
+.home-hero {
+  position: relative; overflow: hidden; isolation: isolate;
+  height: 470px; padding: 36px; border-radius: var(--radius-xl); background: var(--surface-hero);
+}
+.home-hero .hero-blob { z-index: -1; }
+.home-hero-inner { display: flex; flex-direction: column; align-items: flex-start; height: 100%; }
+.home-hero-icon { display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 50%; background: var(--surface-card); }
+.home-hero-title { margin: auto 0 10px; font: 300 48px/1.05 var(--font); letter-spacing: -0.3px; }
+.home-hero-text { margin: 0 0 24px; font-size: 18px; color: var(--ink-soft); }
+
+.home-plan { display: flex; flex-direction: column; gap: 14px; padding: 28px; border-radius: var(--radius-xl); background: var(--surface-card); }
+.home-plan-title { margin: 0; font: 400 26px/32px var(--font); }
+.home-form-slot { display: flex; flex-direction: column; }
+.home-form-slot > section { flex: 1; }   /* the card fills the grid cell next to the hero */
+.home-label-off { color: var(--ink-muted); }
+.home-note { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 16px; color: var(--ink-soft); }
+.home-note svg { flex: none; }
+.home-plan .field:disabled { opacity: 0.6; }
+
+/* Tile icons keep their size when the title wraps (the tile is a column that can run out of height) */
+#home-body .tile > svg, #home-body .tile-icon { flex: none; }
+
+/* ---------- C2: closet ready, no trips ---------- */
+.home-first-trip { grid-template-columns: 1fr 1fr 2fr; }
+.home-first-trip .tile { height: 420px; }
+
+/* ---------- C4: several trips ---------- */
+.home-trips-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.home-trips-head .section-title { margin: 0; }
+.home-trips-count { font-weight: 400; color: var(--ink-faint); }
+.home-arrows { display: flex; gap: 10px; }
+.home-arrows[hidden] { display: none; }
+.home-trips .trip-card { height: 280px; }
+.home-trips .tile-grid { margin-top: 20px; }
+.home-trips .pager, .home-phone-plan { display: none; }   /* phone only */
+
+/* The error line when the trip list cannot load */
+#home-body > .error-box { max-width: 640px; }
+#home-body > .error-box .btn { margin-left: auto; }
+
+/* ---------- Tablet and phone ---------- */
+.greeting { overflow-wrap: anywhere; }   /* a 40-letter name with no spaces must wrap */
+
+@media (max-width: 1199px) {
+  .home-first-trip .tile { height: 300px; }
+}
+@media (max-width: 959px) {
+  .home-first-run { grid-template-columns: minmax(0, 1fr); }
+  .home-first-trip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-first-trip .tile-plan { grid-column: 1 / -1; }
+  .home-trips .tile-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 759px) {
+  /* Two tiles side by side leave about 120px for a title, so the phone titles are a little smaller than the 26px in M4 */
+  #home-body .tile { padding: 20px; }
+  #home-body .tile-title { font-size: 22px; line-height: 26px; }
+  #home-body .tile-title-lg { font-size: 34px; line-height: 40px; }
+  .home-hero { height: 400px; padding: 28px 24px; }
+  .home-hero-title { font-size: 40px; }
+  .home-plan { padding: 24px 20px; }
+  .home-first-trip .tile { height: 150px; }
+  .home-first-trip .tile-plan { height: 200px; }
+  .home-arrows { display: none; }
+  .home-trips-head { margin-bottom: 12px; }
+  .home-trips .trip-row { gap: 12px; }
+  .home-trips .trip-card { height: 250px; }
+  .home-trips .pager { display: flex; margin: 14px 0 18px; }
+  .home-trips .tile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 0; }
+  .home-phone-plan { display: inline-flex; margin-top: 12px; }
+  .tile-grid-feature .home-phone-plan { grid-column: 1 / -1; margin-top: 0; }
+}

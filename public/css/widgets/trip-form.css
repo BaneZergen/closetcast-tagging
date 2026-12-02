@@ -1,0 +1,45 @@
+/* trip-form.css: the plan-a-trip form (G1 to G6, C1). Loaded by js/widgets/trip-form.js. */
+
+.trip-form { display: flex; flex-direction: column; gap: 22px; }
+
+/* Suggestion list (G6). It sits in the flow and pushes the dates field down, as the mock-up does. */
+.trip-suggestions { list-style: none; margin: 8px 0 0; padding: 8px; box-shadow: 0 18px 50px rgba(30, 42, 74, 0.16); }
+.trip-suggestion { gap: 10px; height: auto; padding: 12px 14px; border-radius: var(--radius-md); font-size: 16px; }
+.trip-suggestion svg { flex: none; width: 18px; height: 18px; }
+.trip-suggestion b { font-weight: 500; }
+.trip-suggestion[aria-selected="true"] { background: var(--surface-field); font-weight: 400; }
+
+/* Dates field: read-only, so the pointer cursor says "click to choose". The calendar floats under it (G2). */
+.trip-dates-wrap .field { cursor: pointer; }
+.trip-dates-wrap .field:disabled { cursor: not-allowed; }
+.trip-dates-wrap .field[aria-expanded="true"] { border-color: transparent; box-shadow: 0 0 0 2px var(--ink); }
+.trip-dates-wrap .calendar { position: absolute; left: 0; right: 0; top: calc(100% + 8px); z-index: 3; }
+
+/* "Live forecast" or "Typical weather" note (G3, G4) */
+.trip-note { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; font-size: 16px; color: var(--ink-soft); }
+.trip-note .badge { height: 26px; padding: 0 10px; font-size: 13px; white-space: nowrap; }
+
+/* Reserve nothing when empty; the messages take their own line when they appear */
+.trip-error-slot:empty { display: none; }
+.trip-error-slot .field-error .link { font-size: 14px; }
+
+/* Empty closet: the fields are dim and a hint explains why (C1) */
+.trip-closet-hint {
+  display: flex; align-items: center; gap: 8px; margin: 0;
+  font-size: 16px; color: var(--ink-soft);
+}
+.trip-closet-hint svg { flex: none; }
+.trip-form:has(.trip-closet-hint) .label { color: var(--ink-muted); }
+
+/* Home page: the form in its own white card (C1) */
+.trip-form-card {
+  display: flex; flex-direction: column; gap: 14px;
+  padding: 28px; border-radius: var(--radius-xl); background: var(--surface-card);
+}
+.trip-form-card .panel-title { margin: 0; }
+.trip-form-compact { gap: 14px; }
+
+@media (max-width: 759px) {
+  .trip-form-card { padding: 24px 20px; border-radius: 28px; }
+}
+.trip-dates-wrap .field { caret-color: transparent; }

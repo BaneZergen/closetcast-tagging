@@ -1,0 +1,62 @@
+/* Edit panel (E1 to E8) and phone sheet (M2). Loaded by js/panels/edit-piece.js.
+   The panel frame, fields, segmented toggles, chips and hints come from styles.css. */
+
+.ep-top { display: flex; align-items: center; gap: 14px; }
+.ep-photo {
+  position: relative; flex: none; display: flex; align-items: center; justify-content: center;
+  width: 184px; height: 184px; overflow: hidden;
+  border-radius: var(--radius-lg); background: var(--photo-empty); color: var(--photo-icon);
+  object-fit: cover;
+}
+.ep-photo.is-unreadable { background: var(--surface-sunken); }
+div.ep-photo svg { width: 28px; height: 28px; }
+.ep-caption { display: none; min-width: 0; }   /* phone only */
+.ep-caption-type { font-size: 13px; line-height: 18px; color: var(--ink-muted); }
+.ep-caption-name { margin-top: 2px; font: 300 24px/30px var(--font); overflow-wrap: anywhere; }
+
+/* Name: pencil at the right inside the field */
+.ep-name { padding-right: 52px; }
+.ep-pencil { position: absolute; right: 18px; top: 50%; margin-top: -9px; color: var(--ink-muted); pointer-events: none; }
+
+/* Type drop-down: six groups in three columns, open over the fields below (E6) */
+.ep-type { position: relative; }
+.ep-type .select svg { width: 18px; height: 18px; flex: none; }
+.ep-type .select[aria-expanded="true"] { box-shadow: 0 0 0 2px var(--ink); border-color: transparent; }
+.ep-placeholder { color: var(--ink-muted); }
+.ep-listbox {
+  position: fixed; z-index: 25; margin: 0; padding: 14px 8px;   /* left, top, width set in edit-piece.js */
+  border-radius: var(--radius-lg); box-shadow: 0 20px 60px rgba(30, 42, 74, 0.2);
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 6px;
+  overflow-y: auto;
+}
+.ep-menu-title { margin: 0 0 6px; padding: 0 10px; font: 500 13px/18px var(--font); color: var(--ink-muted); }
+.ep-listbox .listbox-option { height: auto; padding: 7px 10px; border-radius: 10px; font-size: 14px; line-height: 20px; }
+
+/* The chosen type is navy with white text (E6) */
+.ep-listbox .listbox-option[aria-selected="true"] { background: var(--ink); color: #fff; font-weight: 400; }
+
+/* Accessory note (E7): grey, with an info icon */
+.ep-unused { align-items: center; background: var(--surface-sunken); color: var(--ink-soft); font-size: 16px; }
+.ep-unused svg { color: var(--disabled-ink); }
+.hint p { margin: 0; }
+.hint svg { color: #7A5A00; }
+.ep-unused svg { color: var(--disabled-ink); }
+
+.ep-thermal[aria-pressed="false"] { background: var(--surface-card); }
+.panel-body > .error-box { align-items: center; }
+.panel-body > .error-box span { flex: 1; }
+
+/* The panel's own title row and foot on a wide screen follow the mock-up: Done sits at the bottom */
+.panel-foot .btn-block { width: 100%; }
+
+@media (max-width: 759px) {
+  .ep-photo { width: 84px; height: 84px; border-radius: 18px; }
+  .ep-caption { display: block; }
+  .panel-head { position: relative; padding-top: 24px; }
+  .panel-head::before { content: ""; position: absolute; top: 10px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: #D6D1C8; }   /* grabber (M2) */
+  .ep-listbox { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ep-listbox .listbox-option { padding: 9px 10px; }
+  .segmented-option { height: 32px; }
+  .why { font-size: 14px; }
+  .hint { padding: 12px 14px; border-radius: 16px; font-size: 14px; }
+}

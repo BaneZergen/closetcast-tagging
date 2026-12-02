@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · closetcast</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/pages/signin.js"></script>
+</head>
+<body>
+  <div class="auth">
+    <section class="auth-art">
+      <span class="auth-blob" aria-hidden="true"></span>
+      <span class="auth-blob" aria-hidden="true"></span>
+      <span class="auth-blob" aria-hidden="true"></span>
+      <a class="logo" href="/index.html">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 8.5a4 4 0 1 1 4 4V15L8.5 29.5C6 31.8 7.6 36 11 36H37c3.4 0 5-4.2 2.5-6.5L24 15"/></svg>
+        <span>closetcast</span>
+      </a>
+      <p class="auth-tagline">Pack from your<br>own closet, for<br>the weather<br>you'll get.</p>
+    </section>
+
+    <main class="auth-main">
+      <form class="auth-form" id="signin-form" novalidate>
+        <h1 class="auth-title">Sign in</h1>
+
+        <div>
+          <label class="label" for="em">Email</label>
+          <div class="field-wrap"><input id="em" name="email" class="field" type="email" autocomplete="email" required></div>
+        </div>
+        <div>
+          <label class="label" for="pw">Password</label>
+          <div class="field-wrap">
+            <input id="pw" name="password" class="field field-with-action" type="password" autocomplete="current-password" required>
+            <button type="button" class="icon-btn icon-btn-ghost field-action" data-show-password="pw" aria-label="Show password" aria-pressed="false"></button>
+          </div>
+        </div>
+        <div class="error-box" id="form-error" role="alert" hidden></div>
+
+        <button type="submit" class="btn btn-block"><span>Sign in</span></button>
+        <p class="auth-switch">New here? <a href="/signup.html">Sign up</a></p>
+      </form>
+    </main>
+  </div>
+</body>
+</html>

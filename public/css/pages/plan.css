@@ -1,0 +1,16 @@
+/* plan.css: the plan-a-trip page (G1 to G6). The form card is the pop-up from the mock-ups, in the page. */
+
+.plan-card {
+  position: relative; width: 680px; max-width: 100%; margin: 24px auto 0;
+  padding: 32px 28px 28px; border-radius: var(--radius-xl);
+  background: var(--surface-card); box-shadow: var(--shadow-modal);
+}
+.plan-card-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+.plan-title { margin: 0; }
+.plan-card-loading { min-height: 330px; border-radius: var(--radius-xl); }
+
+@media (max-width: 759px) {
+  .plan-card { margin-top: 8px; padding: 24px 20px; border-radius: 28px; }
+  .plan-title { font-size: 32px; line-height: 40px; }
+}
+

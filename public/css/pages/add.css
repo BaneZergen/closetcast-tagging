@@ -1,0 +1,87 @@
+/* Add pieces (D1 to D9, M1). Only what styles.css does not already have. */
+
+/* Cream header box with three drifting blobs (D2, D3). Phones drop the box (M1). */
+.add-hero { position: relative; overflow: hidden; isolation: isolate; margin: 8px 0 28px; padding: 32px 36px; border-radius: var(--radius-xl); background: var(--surface-hero); }
+.add-blob { position: absolute; z-index: -1; border-radius: 50%; pointer-events: none; animation: drift 16s ease-in-out infinite alternate; }
+.add-blob-1 { width: 520px; height: 360px; left: -140px; top: -200px; background: #A9D4F5; filter: blur(80px); }
+.add-blob-2 { width: 460px; height: 320px; right: -120px; top: -120px; background: #C9C2F2; filter: blur(90px); opacity: .7; }
+.add-blob-3 { width: 420px; height: 300px; left: 35%; bottom: -220px; background: #F8CFC8; filter: blur(90px); opacity: .6; }
+.add-title { margin: 0 0 8px; font: 300 48px/1.15 var(--font); letter-spacing: -0.3px; }
+.add-sub { margin: 0; font-size: 18px; color: #3A4560; }
+.add-title-plain { margin: 8px 0 8px; }
+.add-sub-plain { margin: 0 0 28px; color: var(--ink-muted); }
+
+/* "Choose photos" in the review header: add more photos to this batch (not on the sheet) */
+.add-hero-action { position: absolute; right: 36px; top: 50%; transform: translateY(-50%); background: none; border: 0; padding: 0; font: inherit; font-weight: 600; cursor: pointer; }
+
+/* Progress sits in the hero (D2): bigger label, thicker translucent track */
+.add-hero .progress { margin-top: 22px; gap: 20px; }
+.add-hero .progress-label { font-size: 22px; }
+.add-hero .progress-track { height: 12px; background: rgba(255, 255, 255, .75); }
+
+/* Drop zone (D1, D6): three blobs behind the white card, drop icon, file input hidden */
+.dropzone-frame { position: relative; overflow: hidden; isolation: isolate; }
+.dropzone-frame .add-blob { z-index: -1; }
+.dz-blob-1 { width: 620px; height: 420px; left: -160px; top: -220px; background: #B9C8FA; filter: blur(90px); }
+.dz-blob-2 { width: 520px; height: 380px; right: -140px; bottom: -200px; background: #C9C2F2; filter: blur(100px); opacity: .7; }
+.dz-blob-3 { width: 420px; height: 300px; left: 40%; top: 30%; background: #FFE08A; filter: blur(100px); opacity: .55; }
+.dropzone { position: relative; }
+.dropzone-icon { display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 50%; background: var(--surface-card); }
+.dropzone-title .link { background: none; border: 0; padding: 0; font: inherit; font-weight: 400; text-decoration: none; cursor: pointer; }
+.dropzone-lead { margin: 0 0 24px; font-size: 18px; }
+.dropzone-fine { margin: 0; font-size: 16px; color: var(--ink-muted); }
+.dropzone-fine-first { margin-top: 28px; margin-bottom: 6px; }
+.dropzone-example .piece-photo { height: 220px; }
+.visually-hidden-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+/* Groups in the review grid (D3) */
+.add-group-title { margin: 0 0 14px; }
+.add-group + .add-group { margin-top: 28px; }
+.piece-grid-review .piece-card { cursor: pointer; }
+.is-tagging .piece-card { cursor: default; }
+.skeleton-card .skeleton-line { height: 12px; }
+.skeleton-card-photo.skeleton-photo { height: 176px; }
+
+/* Upload failed (not on the sheet): same card, note in the alert colour, a retry link */
+.piece-card.is-failed { cursor: default; }
+.piece-fail-actions { margin: 8px 4px 0; display: flex; gap: 14px; font-size: 14px; }
+.piece-fail-actions .link { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; }
+
+/* Phone-only and wide-only labels in the save bar */
+.label-narrow { display: none; }
+.piece-tag .badge { max-width: 100%; height: auto; min-height: 26px; padding-top: 4px; padding-bottom: 4px; white-space: normal; }
+
+/* Save bar: lavender once nothing is flagged (D4) */
+.save-bar.is-ready { background: var(--lavender); }
+.save-bar .link { white-space: nowrap; background: none; border: 0; padding: 0; cursor: pointer; font: inherit; }
+
+@media (max-width: 759px) {
+  .add-hero { margin: 0 0 20px; padding: 0; background: none; overflow: visible; }
+  .add-hero .add-blob { display: none; }
+  .add-title { margin: 6px 0 6px; font-size: 34px; letter-spacing: -0.2px; }
+  .add-sub { font-size: 16px; color: var(--ink-muted); }
+  .add-hero .progress { margin-top: 16px; gap: 12px; }
+  .add-hero .progress-label { font-size: 18px; }
+  .add-hero .progress-track { background: var(--surface-sunken); }
+  .add-title-plain { font-size: 34px; }
+  .add-hero-action { position: static; transform: none; display: inline-block; margin-top: 10px; }
+  .page.is-review { padding-bottom: 120px; }   /* room under the fixed save bar (M1) */
+  .dropzone-frame { padding: 8px; }
+  .dropzone { padding: 28px 22px; gap: 24px; }
+  .dropzone-title { font-size: 30px; line-height: 38px; }
+  .label-wide { display: none; }
+  .label-narrow { display: inline; }
+  .save-bar-actions { gap: 10px; flex: none; }
+  .save-bar { gap: 10px; }
+  .save-bar-text { flex: 1 1 auto; min-width: 0; flex-wrap: wrap; row-gap: 2px; }   /* long text wraps instead of pushing the button off a 390px screen */
+  .save-bar .btn { height: 46px; padding: 0 16px; font-size: 14px; }
+  .modal-save .modal-actions { flex-direction: column-reverse; }
+  .modal-save .modal-actions .btn { width: 100%; }
+}
+
+
+/* Save bar icon: tag in indigo while pieces are flagged (D3, M1) */
+.save-bar:not(.is-ready) .save-bar-icon { color: #3B3F8F; }
+
+/* D9 pop-up: 560 px wide, 32 px padding (phones keep the shared width) */
+@media (min-width: 760px) { .modal-save { width: 560px; max-width: calc(100vw - 32px); padding: 32px; } }

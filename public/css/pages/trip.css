@@ -1,0 +1,210 @@
+/* Trip page (trip.html): H1, H2, I1 to I11 and M3. Loaded after styles.css.
+   Only what styles.css does not already give the trip header, day cards, packing rows and alerts. */
+
+/* Show one of two wordings: "Add a piece" / "Add", "Select one" / "Tap one" (M3). */
+.on-phone { display: none; }
+
+/* ---------- H1: loading screen, full window, no top bar ---------- */
+.trip-loading { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; }
+.trip-loading > .trip-loading-glow {   /* the child selector beats .sky's "position: relative" for non-blobs */
+  position: absolute; z-index: -1; left: 30%; top: 30%; width: 700px; height: 500px;
+  border-radius: 50%; background: #FFFFFF; filter: blur(110px); opacity: 0.6; pointer-events: none;
+}
+.trip-loading-head { height: 88px; padding: 0 var(--gutter); display: flex; align-items: center; }
+.trip-loading-body {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 0 16px 112px; text-align: center;
+}
+.trip-loading-city { font: 300 140px/1 var(--font); letter-spacing: -1.2px; overflow-wrap: anywhere; }
+.trip-loading-line { margin: 32px 0 10px; font-size: 22px; line-height: 1.3; }
+.trip-loading-line.is-second { margin: 0; color: var(--primary-hover); }
+.trip-loading-bar { margin-top: 36px; width: 220px; height: 4px; border-radius: 2px; background: rgba(30, 42, 74, 0.15); }
+.trip-loading-fill { height: 100%; border-radius: 2px; background: var(--ink); transition: width var(--t-panel) var(--ease-in); }
+
+/* ---------- H2: weather unavailable (blobs reuse .auth-blob, same colours and places) ---------- */
+.trip-unavailable {
+  position: relative; overflow: hidden; isolation: isolate;
+  margin-top: 16px; height: 620px; padding: 48px;
+  border-radius: var(--radius-xl); background: var(--surface-hero);
+}
+.trip-unavailable-body { position: relative; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.trip-unavailable-icon { display: flex; align-items: center; justify-content: center; width: 72px; height: 72px; border-radius: 50%; background: var(--surface-card); }
+.trip-unavailable-icon svg { width: 34px; height: 34px; }
+.trip-unavailable-title { margin: 22px 0 12px; font: 300 40px/48px var(--font); letter-spacing: -0.3px; }
+.trip-unavailable-text { margin: 0 0 28px; font-size: 18px; line-height: 28px; color: var(--ink-soft); }
+.trip-unavailable-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+
+/* Any other failure (no artboard): the API's message and a way out */
+.trip-problem { max-width: 620px; margin-top: 24px; display: flex; flex-direction: column; gap: 16px; }
+.trip-problem-actions { display: flex; gap: 12px; }
+
+/* ---------- Loading placeholders ---------- */
+.trip-skeleton-nav { width: 90px; height: 24px; margin: 14px 0 30px; }
+.trip-skeleton-header { height: 420px; }
+.trip-skeleton-title { width: 280px; height: 32px; margin: 40px 0 24px; }
+.trip-skeleton-rows { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.trip-skeleton-row { height: 76px; border-radius: var(--radius-lg); }
+
+/* ---------- Home link and trip options ---------- */
+.trip-nav { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 20px; }
+.trip-home { display: inline-flex; align-items: center; gap: 8px; padding: 10px 0; font-size: 16px; text-decoration: none; }
+.trip-home:hover { text-decoration: underline; text-underline-offset: 3px; }
+.trip-home svg { width: 18px; height: 18px; }
+/* I13: the Trip options menu, whose only item is the red "Delete trip" */
+.trip-nav { position: relative; }
+.trip-nav .icon-btn[aria-expanded="true"] { box-shadow: 0 0 0 2px var(--lavender); }
+.trip-menu { top: 54px; width: 220px; }
+.trip-menu-danger, .trip-menu-danger:hover { color: var(--danger); background: #FBEDED; }
+.trip-menu-danger:hover { background: #F7E0E0; }
+
+/* I23: "5 of 8 packed" and its bar, under the list hint */
+.trip-progress { margin-top: 14px; display: flex; align-items: center; gap: 14px; }
+.trip-progress-label { font: 600 16px var(--font); white-space: nowrap; }
+.trip-progress-track { max-width: 320px; }
+
+/* The row's name area opens the details panel (I14); it is focusable for the keyboard */
+.packing-main[role="button"] { cursor: pointer; border-radius: var(--radius-md); }
+
+/* ---------- Trip header ---------- */
+/* clip, not hidden: the blobs overflow the header, and a hidden-overflow box can still be scrolled
+   sideways by focus changes (it slid when the day arrows were pressed). clip can never scroll. */
+.trip-header { overflow: clip; }
+.trip-header-info { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
+.trip-header-text { min-width: 0; }
+.trip-title { overflow-wrap: anywhere; }
+.trip-caveat svg { flex: none; width: 18px; height: 18px; margin-top: 2px; }
+.trip-badges { flex: none; }
+
+/* ---------- Day cards: cold and mild colours (rain and cool are in styles.css) ---------- */
+.day-card.is-cold .day-icon { background: var(--lavender-soft); }
+.day-card.is-cold .day-cond { color: #3E3780; }
+.day-card.is-mild .day-icon { background: var(--alert-tint); }
+.day-card.is-mild .day-cond { color: var(--alert-ink); }
+.day-card { min-width: 0; }
+.day-date { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Long trips (I9): arrows either side of the cards, and "Days 1 to 7 of 10" under them */
+.day-pager {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 12px;
+  grid-template-areas: "prev strip next" "note note note";
+}
+.day-pager .day-strip { grid-area: strip; max-width: none; }
+.day-pager .is-prev { grid-area: prev; }
+.day-pager .is-next { grid-area: next; }
+.day-pager .day-pager-note { grid-area: note; }
+.day-pager-btn { background: var(--on-sky); }
+.day-pager-btn:disabled { background: var(--on-sky); }
+.day-pager-note { margin-top: 10px; font-size: 14px; color: var(--ink-soft); }
+
+/* ---------- Alerts ---------- */
+.note-link { border: none; background: none; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.trip-product-photo { display: flex; align-items: center; justify-content: center; color: var(--photo-icon); }
+.trip-product-link { cursor: default; }
+.trip-product-link:hover { background: transparent; }
+
+/* ---------- Packing list ---------- */
+.trip-list-hint { margin-top: 6px; font-size: 14px; color: var(--ink-muted); }
+/* Swap and Remove sit over the end of the row instead of taking room while hidden, so names and
+   reasons get the full width (I1). On touch screens they are always shown, so they stay in the row. */
+.packing-row { position: relative; }
+.packing-actions {
+  position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+  padding-left: 8px; background: var(--surface-card);
+}
+@media (hover: none) {
+  .packing-actions { position: static; transform: none; padding-left: 0; }
+}
+.packing-reason-icon { flex: none; display: flex; }
+.packing-reason-icon svg { width: 14px; height: 14px; }
+.packing-reason-icon.is-rain { color: var(--rain-ink); }
+.packing-reason-icon.is-cold { color: #3E3780; }
+.trip-added-line { margin-top: 6px; display: flex; }
+.trip-added {
+  display: inline-flex; align-items: center; height: 22px; padding: 0 8px;
+  border-radius: var(--radius-pill); background: var(--baby-blue-soft); color: var(--rain-ink);
+  font: 600 13px var(--font);
+}
+
+/* I10 skipped pieces and I11 "add basics": a white bar under the list */
+.trip-notice {
+  margin-top: 16px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 18px 20px; border-radius: var(--radius-lg); background: var(--surface-card);
+}
+.trip-notice-text { display: flex; align-items: center; gap: 10px; font-size: 16px; line-height: 1.45; }
+.trip-notice-icon { flex: none; display: flex; color: var(--ink-soft); }
+.trip-notice-icon.is-tag { color: #7A5A00; }
+.trip-notice-icon svg { width: 20px; height: 20px; }
+.trip-notice .btn { flex: none; }
+
+/* I19 forecast-changed banner above the list */
+.trip-banner {
+  margin: 0 0 20px; padding: 18px 20px; display: flex; gap: 14px; align-items: flex-start;
+  border-radius: var(--radius-lg); background: var(--baby-blue-soft);
+}
+.trip-banner-icon { flex: none; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 12px; background: var(--surface-card); color: var(--rain-ink); }
+.trip-banner-icon svg { width: 20px; height: 20px; }
+.trip-banner-text { flex: 1; min-width: 0; }
+.trip-banner-title { font: 600 16px/24px var(--font); }
+.trip-banner-sub { margin-top: 4px; font-size: 14px; color: var(--ink-muted); }
+.trip-banner-actions { flex: none; display: flex; gap: 10px; }
+.trip-banner-keep { background: var(--surface-card); }
+
+/* Open-Meteo credit, shown whenever weather is shown */
+.trip-credit { margin-top: 40px; font-size: 13px; color: var(--ink-muted); }
+.trip-credit a { color: var(--ink-muted); }
+
+/* ---------- Narrower windows ---------- */
+@media (max-width: 1199px) {
+  .trip-skeleton-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .trip-banner { flex-wrap: wrap; }
+}
+
+/* ---------- Phone (M3) ---------- */
+@media (max-width: 759px) {
+  .page { padding-left: 16px; padding-right: 16px; }   /* M3: 16px sides under the 20px top bar */
+  .on-wide { display: none; }
+  .on-phone { display: inline; }
+
+  .trip-loading-head { height: 68px; }
+  .trip-loading-city { font-size: 64px; letter-spacing: -0.5px; }
+  .trip-loading-line { margin-top: 24px; font-size: 18px; }
+
+  .trip-unavailable { height: auto; min-height: 480px; padding: 32px 20px; border-radius: var(--radius-lg); }
+  .trip-unavailable-title { font-size: 30px; line-height: 36px; }
+
+  .trip-skeleton-header { height: 300px; }
+  .trip-skeleton-rows { grid-template-columns: minmax(0, 1fr); }
+
+  .trip-nav { margin: 0 0 8px; }
+  .trip-header-info { gap: 8px; margin-bottom: 14px; }
+  .trip-badges { padding-top: 4px; }
+  .trip-badges .badge-sky { height: 26px; padding: 0 14px; font-size: 13px; }
+  .trip-caveat { display: none; }      /* M3 shows no caveat line */
+  /* The cards take the full width; the arrows move to the right of the note (I9 on a phone). */
+  .day-pager {
+    grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 8px;
+    grid-template-areas: "strip strip strip" "note prev next";
+  }
+  .day-pager .day-pager-btn { margin-top: 10px; }
+  .day-pager-btn { width: 36px; height: 36px; }
+
+  .trip-layout { margin-top: 12px; gap: 22px; }
+  .list-head-title { gap: 10px; }
+  .list-head .badge-count { height: 26px; padding: 0 10px; font-size: 13px; }
+  .trip-add-btn { height: 40px; padding: 0 14px; gap: 6px; font-size: 14px; }
+  .trip-add-btn svg { width: 16px; height: 16px; }
+  .trip-list-hint { font-size: 13px; }
+  .packing-group-title { margin: 16px 0 8px; }
+  .packing-list { gap: 8px; }
+  /* M3 shows the full reason, which may wrap, next to a small round icon */
+  .packing-name { white-space: normal; }
+  .packing-reason { align-items: flex-start; font-size: 13px; line-height: 1.35; }
+  .packing-reason span.on-phone { white-space: normal; }
+  .packing-reason-icon { align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; }
+  .packing-reason-icon.is-rain { background: var(--baby-blue-soft); }
+  .packing-reason-icon.is-cold { background: var(--lavender-soft); }
+  .packing-reason-icon svg { width: 10px; height: 10px; }
+
+  .trip-notice, .trip-banner { flex-wrap: wrap; }
+  .trip-banner-actions { width: 100%; }
+}

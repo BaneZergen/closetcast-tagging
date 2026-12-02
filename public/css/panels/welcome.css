@@ -1,0 +1,57 @@
+/* ---------- Welcome pop-up (B1 to B3) ---------- */
+.modal.welcome {
+  width: 760px; top: 70px; padding: 0; overflow: hidden;
+  transform: translateX(-50%); animation: welcome-pop var(--t-base) var(--ease-in);
+}
+@keyframes welcome-pop { from { opacity: 0; transform: translateX(-50%) scale(.98); } to { opacity: 1; transform: translateX(-50%) scale(1); } }
+.welcome-hero {
+  position: relative; overflow: hidden; isolation: isolate;
+  display: flex; flex-direction: column; height: 230px; padding: 28px 36px; background: var(--surface-hero);
+}
+.welcome-hero.is-tall { height: 300px; }
+.welcome-hero .hero-blob { z-index: -1; }
+.welcome-hero .logo { align-self: flex-start; }
+.welcome-hero .modal-title { margin: auto 0 0; font: 300 40px/48px var(--font); letter-spacing: -0.3px; }
+.welcome-body { padding: 32px 36px; }
+.welcome-question { margin: 0 0 22px; font: 400 26px/32px var(--font); }
+.welcome-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.welcome-choice {
+  position: relative; overflow: hidden; isolation: isolate;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  height: 200px; padding: 18px; border: none; border-radius: var(--radius-lg);
+  background: var(--surface-card); box-shadow: var(--shadow-card);
+  color: var(--ink); text-align: left; font: 400 16px var(--font);
+  transition: box-shadow var(--t-fast);
+}
+.welcome-choice:hover { box-shadow: var(--ring-hover); }
+.welcome-choice[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--lavender); }
+.welcome-blob { position: absolute; z-index: -1; border-radius: 50%; }
+.welcome-blob-1 { width: 150px; height: 150px; left: 6px; top: -30px; filter: blur(28px); }
+.welcome-blob-2 { width: 100px; height: 100px; right: -10px; top: 50px; filter: blur(24px); }
+.welcome-check {
+  position: absolute; right: 14px; top: 14px; display: none;
+  align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--primary); color: var(--on-primary);
+}
+.welcome-choice[aria-pressed="true"] .welcome-check { display: flex; }
+.welcome-choice-title { font: 400 26px/32px var(--font); }
+.welcome-choice-sub { margin-top: 4px; font-size: 14px; color: var(--primary-hover); }
+.welcome-actions { display: flex; align-items: center; justify-content: space-between; margin-top: 28px; }
+.welcome-actions .link { padding: 12px 0; font-size: 16px; }
+.welcome-text { margin: 0 0 20px; font-size: 18px; line-height: 1.5; color: var(--ink-soft); }
+.welcome-add { display: inline-flex; }
+
+
+@media (max-width: 759px) {
+  /* Welcome: the three answers stack, the pop-up sits near the top */
+  .modal.welcome { width: calc(100% - 32px); top: 16px; border-radius: 28px; padding: 0; }
+  .welcome-hero, .welcome-hero.is-tall { height: auto; min-height: 190px; padding: 22px 20px; gap: 20px; }
+  .welcome-hero .modal-title { font-size: 30px; line-height: 36px; }
+  .welcome-body { padding: 24px 20px; }
+  .welcome-choices { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .welcome-choice { height: 96px; padding: 14px 18px; }
+  .welcome-choice-title { font-size: 22px; line-height: 28px; }
+}
+
+/* The pop-up box takes focus when it opens; no ring around the whole box */
+.modal.welcome:focus { outline: none; }
