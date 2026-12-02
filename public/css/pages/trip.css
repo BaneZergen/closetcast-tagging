@@ -83,10 +83,10 @@
 .day-card { min-width: 0; }
 .day-date { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* Long trips (I9): arrows either side of the cards, and "Days 1 to 7 of 10" under them */
+/* Long trips (I9): arrows either side of the cards (the "Days 1 to 7 of 10" note was removed Dec 2) */
 .day-pager {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 12px;
-  grid-template-areas: "prev strip next" "note note note";
+  grid-template-areas: "prev strip next";
 }
 .day-pager .day-strip { grid-area: strip; max-width: none; }
 .day-pager .is-prev { grid-area: prev; }
@@ -183,7 +183,7 @@
   /* The cards take the full width; the arrows move to the right of the note (I9 on a phone). */
   .day-pager {
     grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 8px;
-    grid-template-areas: "strip strip strip" "note prev next";
+    grid-template-areas: "strip strip strip" ". prev next";
   }
   .day-pager .day-pager-btn { margin-top: 10px; }
   .day-pager-btn { width: 36px; height: 36px; }

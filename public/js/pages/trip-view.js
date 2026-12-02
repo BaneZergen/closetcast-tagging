@@ -219,7 +219,6 @@ export function drawDays(trip, { page = 0, size = 7, onPage }) {
       shown.map((day) => drawDay(day, typical))),
     el("button", { class: "icon-btn day-pager-btn is-next", type: "button", "aria-label": "More days",
       disabled: last >= total, on: { click: () => onPage(page + 1) } }, icon("trip-next", { size: 18 })),
-    el("p", { class: "day-pager-note", "aria-live": "polite", text: `Days ${first + 1} to ${last} of ${total}` }),
   ]);
 }
 
@@ -355,11 +354,18 @@ function drawReason(item) {
 
 // I10: pieces packing skipped because they have no tags.
 function drawSkipped(skipped) {
-  const names = skipped.map((piece) => piece.name || NO_NAME).join(", ");
+  // Name the pieces that have names; count the rest ("2 pieces need tags", "Navy coat and 1 more piece need tags").
+  const named = skipped.map((piece) => piece.name).filter(Boolean);
+  const unnamed = skipped.length - named.length;
+  const count = (n) => `${n} ${n === 1 ? "piece" : "pieces"}`;
+  const who = !named.length ? count(unnamed)
+    : unnamed ? `${named.join(", ")} and ${unnamed} more ${unnamed === 1 ? "piece" : "pieces"}`
+    : named.join(", ");
+  const verb = skipped.length === 1 ? "needs" : "need";
   return el("div", { class: "trip-notice" }, [
     el("p", { class: "trip-notice-text" }, [
       el("span", { class: "trip-notice-icon is-tag" }, icon("trip-tag")),
-      el("span", { text: `These pieces need tags before we can pack them: ${names}.` }),
+      el("span", { text: `${who} ${verb} tags before we can pack ${skipped.length === 1 ? "it" : "them"}.` }),
     ]),
     el("button", { class: "btn btn-secondary btn-sm", type: "button",
       dataset: { action: "fix-tag", pieceIds: skipped.map((piece) => piece.piece_id).join(",") } },
