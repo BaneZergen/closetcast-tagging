@@ -198,9 +198,9 @@ function drawHeader(trip, days) {
         el("p", { class: "trip-dates", text: `${longDay(trip.start)} to ${longDay(trip.end)}` }),
         el("p", { class: "trip-caveat" }, [
           icon("trip-info", { size: 18 }),
-          el("span", { text: typical
-            ? "No forecast yet for these dates, so we packed for typical weather. We'll update your list when the forecast comes out, about 2 weeks before you leave."
-            : "Forecasts can change. We check again every time you open this trip." }),
+          typical
+            ? el("span", {}, [el("strong", { text: "No forecast yet, so this is typical weather for these dates." }), " We'll update it about 2 weeks before you leave."])
+            : el("span", { text: "Forecasts can change. We check again every time you open this trip." }),
         ]),
       ]),
       el("div", { class: "trip-badges" }, el("span", { class: "badge badge-sky", text: typical ? "Typical weather" : "Live forecast" })),
