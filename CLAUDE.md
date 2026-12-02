@@ -24,7 +24,7 @@ Full project background (rubric, targets, data plan, timeline) is in `docs/close
 - `src/closetcast/trip.py` joins the pieces: `plan_trip(items, city, start, end)` returns the weather and the packing list.
 - `src/closetcast/api.py` is the web API (FastAPI): `POST /api/tag`, `POST /api/pack`, `GET /api/health`. `app.py` at the root is the Vercel entry point. These three routes store nothing.
 - Accounts, the saved closet and saved trips (added Dec 1, 2026) are in `accounts.py`, `pieces.py`, `places.py` and `trips.py`, with helpers in `auth.py`, `closet.py`, `tripplan.py`, `wording.py`, `web.py` and `db.py`. `db.py` uses Neon Postgres when `DATABASE_URL` is set and a local SQLite file otherwise. The reference for the front end is `docs/backend_api.md`.
-- `public/` is the front end: plain HTML, CSS and JavaScript modules, no build step. Locally `app.py` serves it; on Vercel the CDN does.
+- `public/` is the front end: plain HTML, CSS and JavaScript modules, no build step. `app.py` serves it; on Vercel the CDN should answer first, which is not confirmed yet.
 - The base dependencies in `pyproject.toml` are only what the API needs, because Vercel installs them. Evaluation libraries go in the `eval` extra.
 ## Commands
 
