@@ -28,7 +28,6 @@ const SEARCH_DELAY_MS = 250;
 const MAX_TRIP_DAYS = 30;       // the server refuses longer trips
 const MAX_DAYS_AHEAD = 365;     // and trips that START more than a year away
 const PHONE_QUERY = "(max-width: 759px)";
-const CLOSET_EMPTY_MESSAGE = "Add a few pieces first so we can pack from your closet.";
 const NOT_FOUND_MESSAGE = "We couldn't find that city. Try adding the state.";
 
 // The calendar icon has a rounded rectangle, which icon() cannot draw, so it is added by hand.
@@ -85,14 +84,15 @@ export function mountTripForm(container, { closet, compact = false } = {}) {
   // Uploaded but unsaved pieces (drafts) get their own line, since that is the easiest way to get stuck.
   const drafts = (closet && closet.drafts) || 0;
   const closetHint = closetEmpty
-    ? el("p", { class: "trip-closet-hint" }, [
-        icon("tf-info", { size: 18 }),
-        el("span", {}, [
-          drafts
-            ? `You have ${drafts} ${drafts === 1 ? "piece" : "pieces"} waiting to be saved. `
-            : CLOSET_EMPTY_MESSAGE + " ",
-          el("a", { class: "link link-strong", href: "/add.html", text: drafts ? "Finish saving →" : "Add pieces →" }),
+    ? el("div", { class: "trip-closet-callout" + (drafts ? " is-drafts" : "") }, [
+        el("span", { class: "trip-callout-icon" }, [icon(drafts ? "alert" : "hanger", { size: 20 })]),
+        el("div", { class: "trip-callout-text" }, [
+          el("p", { class: "trip-callout-title",
+            text: drafts ? `${drafts} ${drafts === 1 ? "piece" : "pieces"} waiting to be saved` : "Your closet is empty" }),
+          el("p", { class: "trip-callout-sub",
+            text: drafts ? "Save them first, then we can pack." : "Add a few pieces to pack from." }),
         ]),
+        el("a", { class: "btn btn-sm trip-callout-btn", href: "/add.html" }, [el("span", { text: drafts ? "Finish saving" : "Add pieces" })]),
       ])
     : null;
 
