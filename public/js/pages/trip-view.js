@@ -42,10 +42,12 @@ const GROUPS = [
 ];
 
 // Example products for "Or get one". There is no product backend: shown as a static example.
+// Placeholder suggestions until a retailer is connected. Labeled "Example" on the card, no price.
 const EXAMPLE_PRODUCTS = {
-  rain: { name: "Driftline Packable rain shell", price: "$129" },
-  cold: { name: "Northfold Down coat", price: "$149" },
+  rain: { name: "Packable rain shell" },
+  cold: { name: "Warm down coat" },
 };
+const ALERT_TITLES = { rain: "No rain jacket in your closet", cold: "No warm coat in your closet" };
 
 const NO_NAME = "a piece without a name";   // backend_api.md: shown when a piece's name is ""
 const blobs = () => [1, 2, 3, 4].map(() => el("span", { class: "blob", "aria-hidden": "true" }));
@@ -237,25 +239,26 @@ function drawAlert(alert) {
     ]);
   }
   const product = EXAMPLE_PRODUCTS[alert.type] || EXAMPLE_PRODUCTS.rain;
-  return el("section", { class: "alert-card" }, [
+  // A short title, then when it matters: "Rain expected Thu Dec 3, Sat Dec 5 and Sun Dec 6."
+  const when = String(alert.message || "").split(", but")[0].replace(/\.$/, "");
+  return el("section", { class: "alert-card alert-card-v2" }, [
     el("div", { class: "alert-head" }, [
       el("div", { class: "alert-icon" }, icon(alert.type === "cold" ? "trip-thermo" : "trip-umbrella")),
-      el("p", { class: "alert-text", text: alert.message }),
-    ]),
-    el("div", { class: "alert-actions" }, [
-      el("button", { class: "btn btn-md", type: "button", dataset: { action: "i-have-one", alert: alert.type } },
-        el("span", { text: "I have one" })),
-      el("p", { class: "alert-help", text: "Pick it from your closet, or upload a photo of it." }),
-    ]),
-    el("p", { class: "alert-or", text: "Or get one" }),
-    el("div", { class: "product" }, [
-      el("div", { class: "product-photo trip-product-photo", role: "img", "aria-label": "Example product photo" }, icon("trip-photo", { size: 22 })),
-      el("div", { class: "product-text" }, [
-        el("p", { class: "product-name", text: product.name }),
-        el("p", { class: "product-price", text: product.price }),
+      el("div", {}, [
+        el("p", { class: "alert-title", text: ALERT_TITLES[alert.type] || "Something is missing" }),
+        el("p", { class: "alert-when", text: when + "." }),
       ]),
-      // A static example: the link is switched off (no href) until there is a real product.
-      el("a", { class: "btn btn-secondary btn-sm trip-product-link", "aria-disabled": "true" }, el("span", { text: "See it" })),
+    ]),
+    el("button", { class: "btn btn-secondary btn-sm alert-have", type: "button",
+      title: "Pick it from your closet, or upload a photo of it.",
+      dataset: { action: "i-have-one", alert: alert.type } }, el("span", { text: "I have one" })),
+    el("div", { class: "alert-shop" }, [
+      el("div", { class: "alert-shop-text" }, [
+        el("span", { class: "alert-shop-label", text: "Or get one" }),
+        el("span", { class: "alert-shop-name" }, [product.name, el("span", { class: "alert-example", text: "Example" })]),
+      ]),
+      // A static example: no link until there is a real product.
+      el("span", { class: "alert-shop-see", "aria-disabled": "true", text: "See it →" }),
     ]),
   ]);
 }
@@ -283,7 +286,8 @@ function drawList(trip) {
     trip.counts.packed > 0 ? drawProgress(trip.counts) : null,
     GROUPS.map((group) => drawGroup(group, trip.items.filter((item) => group.groups.includes(item.group)))),
     trip.skipped.length ? drawSkipped(trip.skipped) : null,
-    trip.basics_message ? drawBasics(trip.basics_message) : null,
+    // One notice at a time: the untagged pieces may be the missing tops, bottoms or shoes.
+    trip.basics_message && !trip.skipped.length ? drawBasics(trip.basics_message) : null,
   ]);
 }
 
@@ -362,10 +366,10 @@ function drawSkipped(skipped) {
     : unnamed ? `${named.join(", ")} and ${unnamed} more ${unnamed === 1 ? "piece" : "pieces"}`
     : named.join(", ");
   const verb = skipped.length === 1 ? "needs" : "need";
-  return el("div", { class: "trip-notice" }, [
+  return el("div", { class: "trip-notice is-tags" }, [
     el("p", { class: "trip-notice-text" }, [
       el("span", { class: "trip-notice-icon is-tag" }, icon("trip-tag")),
-      el("span", { text: `${who} ${verb} tags before we can pack ${skipped.length === 1 ? "it" : "them"}.` }),
+      el("span", {}, [el("strong", { text: who }), ` ${verb} tags before we can pack ${skipped.length === 1 ? "it" : "them"}.`]),
     ]),
     el("button", { class: "btn btn-secondary btn-sm", type: "button",
       dataset: { action: "fix-tag", pieceIds: skipped.map((piece) => piece.piece_id).join(",") } },

@@ -208,3 +208,23 @@
   .trip-notice, .trip-banner { flex-wrap: wrap; }
   .trip-banner-actions { width: 100%; }
 }
+
+/* Untagged pieces: a warm yellow notice with the count in bold */
+.trip-notice.is-tags { background: var(--alert-tint); color: var(--alert-ink); }
+.trip-notice.is-tags strong { font-weight: 700; }
+
+/* Missing-piece card, roomier (Dec 2): title + when, one button, a quiet shop line */
+.alert-card-v2 { gap: 18px; padding: 24px; }
+.alert-card-v2 .alert-head { gap: 14px; align-items: center; }
+.alert-title { margin: 0; font: 600 17px/1.3 var(--font); color: var(--ink); }
+.alert-when { margin: 4px 0 0; font-size: 14px; line-height: 1.45; color: var(--ink-muted); }
+.alert-have { align-self: flex-start; }
+.alert-shop {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding-top: 16px; border-top: 1px solid var(--line);
+}
+.alert-shop-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.alert-shop-label { font-size: 13px; color: var(--ink-muted); }
+.alert-shop-name { display: flex; align-items: center; gap: 8px; font: 500 15px var(--font); color: var(--ink); }
+.alert-example { padding: 2px 8px; border-radius: var(--radius-pill); background: var(--surface-field); font-size: 11px; font-weight: 600; color: var(--ink-muted); }
+.alert-shop-see { flex: none; font-size: 14px; font-weight: 600; color: var(--ink-muted); }
