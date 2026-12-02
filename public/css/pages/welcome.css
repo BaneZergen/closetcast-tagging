@@ -1,0 +1,77 @@
+/* welcome.css: the landing page for signed-out visitors */
+.welcome { background: var(--surface); }
+
+/* Hero: full screen, the same soft blue/lavender/blush blobs as the sign-in art */
+.wl-hero {
+  position: relative; isolation: isolate; overflow: hidden;
+  min-height: 100vh; display: flex; flex-direction: column;
+  padding: 24px 64px 56px;
+  background: var(--surface-hero);
+}
+.wl-blob { position: absolute; z-index: -1; border-radius: 50%; pointer-events: none; }
+.wl-blob:nth-of-type(1) { width: 760px; height: 640px; left: -220px; top: -260px; background: var(--baby-blue); filter: blur(110px); }
+.wl-blob:nth-of-type(2) { width: 700px; height: 600px; right: -200px; top: 80px; background: var(--lavender); filter: blur(120px); opacity: 0.8; }
+.wl-blob:nth-of-type(3) { width: 620px; height: 520px; left: 30%; bottom: -320px; background: var(--blush); filter: blur(120px); opacity: 0.75; }
+
+.wl-top { display: flex; align-items: center; justify-content: space-between; }
+.wl-signin { background: rgba(255, 255, 255, 0.7); }
+
+.wl-body {
+  flex: 1; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: center; gap: 64px; max-width: 1280px; width: 100%; margin: 0 auto;
+}
+.wl-title { margin: 0; font: 300 76px/1.02 var(--font); letter-spacing: -1px; color: var(--ink); }
+.wl-sub { margin: 24px 0 0; max-width: 540px; font: 400 21px/1.45 var(--font); color: var(--ink-soft); }
+.wl-actions { display: flex; align-items: center; gap: 24px; margin-top: 36px; }
+.wl-cta { height: 60px; padding: 0 40px; font-size: 18px; }
+.wl-have { font-size: 16px; color: var(--ink); }
+
+/* The sample trip card */
+.wl-mock {
+  justify-self: end; width: 100%; max-width: 420px; padding: 28px;
+  border-radius: var(--radius-xl); background: rgba(255, 255, 255, 0.82);
+  box-shadow: 0 30px 80px rgba(30, 42, 74, 0.16); backdrop-filter: blur(10px);
+  transform: rotate(1.5deg);
+}
+.wl-mock-head { display: flex; align-items: center; justify-content: space-between; }
+.wl-mock-city { margin: 0; font: 300 36px/1.1 var(--font); color: var(--ink); }
+.wl-mock-badge { padding: 4px 12px; border-radius: var(--radius-pill); background: var(--baby-blue-soft); font-size: 13px; font-weight: 600; color: var(--rain-ink); }
+.wl-mock-line { margin: 6px 0 18px; font-size: 17px; color: var(--ink-soft); }
+.wl-mock-days { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.wl-day { display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 16px; background: var(--surface); }
+.wl-day span { font-size: 13px; color: var(--ink-muted); }
+.wl-day b { font: 300 26px/1.1 var(--font); color: var(--ink); }
+.wl-day small { font-size: 12px; color: var(--ink-muted); }
+.wl-day.is-rain { background: var(--baby-blue-soft); }
+.wl-day.is-rain small { color: var(--rain-ink); font-weight: 600; }
+.wl-mock-list { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.wl-mock-list li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px; background: var(--surface-card); }
+.wl-swatch { flex: none; width: 36px; height: 36px; border-radius: 10px; }
+.wl-mock-list span { display: flex; flex-direction: column; }
+.wl-mock-list b { font-weight: 600; font-size: 15px; color: var(--ink); }
+.wl-mock-list small { font-size: 13px; color: var(--ink-muted); }
+
+/* How it works */
+.wl-steps {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px;
+  max-width: 1280px; margin: 0 auto; padding: 72px 64px 40px;
+}
+.wl-step { padding: 28px; border-radius: var(--radius-lg); background: var(--surface-card); }
+.wl-num {
+  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+  background: var(--lavender-soft); font-weight: 600; color: var(--ink);
+}
+.wl-step h2 { margin: 18px 0 6px; font: 500 22px/1.3 var(--font); color: var(--ink); }
+.wl-step p { margin: 0; font-size: 16px; line-height: 1.5; color: var(--ink-soft); }
+.wl-foot { max-width: 1280px; margin: 0 auto; padding: 8px 64px 40px; font-size: 13px; }
+
+@media (max-width: 959px) {
+  .wl-hero { padding: 16px 20px 40px; min-height: auto; }
+  .wl-body { grid-template-columns: minmax(0, 1fr); gap: 40px; padding-top: 48px; }
+  .wl-title { font-size: 46px; }
+  .wl-sub { font-size: 18px; }
+  .wl-actions { flex-wrap: wrap; gap: 16px; }
+  .wl-mock { justify-self: center; transform: none; }
+  .wl-steps { grid-template-columns: minmax(0, 1fr); padding: 40px 20px 24px; }
+  .wl-foot { padding: 8px 20px 32px; }
+}

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>closetcast · Arrive ready, whatever the weather</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/pages/welcome.css">
+  <script type="module" src="js/pages/welcome.js"></script>
+</head>
+<body class="welcome">
+  <!-- Landing page for signed-out visitors. Signed-in visitors are sent to home by welcome.js. -->
+  <section class="wl-hero">
+    <span class="wl-blob" aria-hidden="true"></span>
+    <span class="wl-blob" aria-hidden="true"></span>
+    <span class="wl-blob" aria-hidden="true"></span>
+
+    <header class="wl-top">
+      <a class="logo" href="/welcome.html">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 8.5a4 4 0 1 1 4 4V15L8.5 29.5C6 31.8 7.6 36 11 36H37c3.4 0 5-4.2 2.5-6.5L24 15"/></svg>
+        <span>closetcast</span>
+      </a>
+      <a class="btn btn-secondary btn-sm wl-signin" href="/signin.html">Sign in</a>
+    </header>
+
+    <div class="wl-body">
+      <div class="wl-copy">
+        <h1 class="wl-title">Arrive ready, whatever the weather.</h1>
+        <p class="wl-sub">ClosetCast checks the forecast and builds your packing list from the clothes you already own.</p>
+        <div class="wl-actions">
+          <a class="btn wl-cta" href="/signup.html">Get started</a>
+          <a class="link wl-have" href="/signin.html">I have an account</a>
+        </div>
+      </div>
+
+      <!-- A sample trip result: shows what the product gives you -->
+      <div class="wl-mock" aria-hidden="true">
+        <div class="wl-mock-head">
+          <p class="wl-mock-city">Seattle</p>
+          <span class="wl-mock-badge">Live forecast</span>
+        </div>
+        <p class="wl-mock-line">Rain on Thursday</p>
+        <div class="wl-mock-days">
+          <div class="wl-day"><span>Wed</span><b>49°</b><small>0.00 in</small></div>
+          <div class="wl-day is-rain"><span>Thu</span><b>47°</b><small>0.42 in</small></div>
+          <div class="wl-day"><span>Fri</span><b>48°</b><small>0.00 in</small></div>
+        </div>
+        <ul class="wl-mock-list">
+          <li><i class="wl-swatch" style="background:#1E2A4A"></i><span><b>Black rain shell</b><small>Rain expected Thu</small></span></li>
+          <li><i class="wl-swatch" style="background:#C9B8A6"></i><span><b>Grey merino sweater</b><small>One per day</small></span></li>
+          <li><i class="wl-swatch" style="background:#2B3A67"></i><span><b>Dark jeans</b><small>Bottoms for the trip</small></span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="wl-steps" aria-label="How it works">
+    <div class="wl-step">
+      <span class="wl-num">1</span>
+      <h2>Snap your closet</h2>
+      <p>One photo per piece. We tag each one, and you check the tags.</p>
+    </div>
+    <div class="wl-step">
+      <span class="wl-num">2</span>
+      <h2>Add a trip</h2>
+      <p>Pick a US city and your dates. We check the forecast.</p>
+    </div>
+    <div class="wl-step">
+      <span class="wl-num">3</span>
+      <h2>Pack the list</h2>
+      <p>Every piece comes with a reason, and we tell you what's missing.</p>
+    </div>
+  </section>
+
+  <footer class="wl-foot"><a class="link link-muted" href="https://open-meteo.com" target="_blank" rel="noopener">Weather data by Open-Meteo</a></footer>
+</body>
+</html>

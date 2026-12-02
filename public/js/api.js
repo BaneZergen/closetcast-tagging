@@ -30,6 +30,7 @@
 // A 401 sends the browser to the sign-in page, except from signIn and getMe({redirectOn401: false}).
 
 export const SIGNIN_PAGE = "/signin.html";
+export const WELCOME_PAGE = "/welcome.html";
 
 // Shown when the answer is not JSON (a platform timeout page) or the network is down. Our wording.
 const NOT_JSON_MESSAGE = "The server took too long to answer. Please try again.";
@@ -85,7 +86,9 @@ async function request(method, path, { json, body, redirectOn401 = true, timeout
   }
 
   if (response.status === 401 && redirectOn401) {
-    window.location.assign(SIGNIN_PAGE);
+    // Signed out on the home page: show the landing page. Anywhere else: sign in.
+    const home = ["/", "/index.html"].includes(window.location.pathname);
+    window.location.assign(home ? WELCOME_PAGE : SIGNIN_PAGE);
     // Never settle, so the page shows no error while the browser leaves.
     return new Promise(() => {});
   }
