@@ -34,29 +34,34 @@
         </div>
       </div>
 
-      <!-- A sample of the product, built like the real home and trip pages. Photos live in img/landing/. -->
-      <div class="wl-preview" aria-hidden="true">
-        <div class="wl-mock">
-          <div class="wl-hello">
-            <span class="wl-avatar">M</span>
-            <div>
-              <p class="wl-hello-name">Good evening, Maya.</p>
-              <p class="wl-hello-line">Seattle is 3 days away, and it might rain.</p>
-            </div>
+      <!-- A sample of the product, in the trip page's colors: Seattle, rain on Thursday, no rain jacket yet.
+           Day tiles reuse the real .day-card styles. Photos live in img/landing/. -->
+      <div class="wl-preview" aria-hidden="true" inert>
+        <section class="sky sky-rain wl-sky">
+          <span class="blob"></span><span class="blob"></span><span class="blob"></span><span class="blob"></span>
+          <div class="wl-sky-top">
+            <p class="wl-hi">Hi Maya, here's your trip</p>
+            <span class="badge badge-sky">Live forecast</span>
           </div>
-          <div class="wl-mock-days">
-            <div class="wl-day"><span class="wl-day-name">Wed</span><span class="wl-day-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.1 11 3.5 3.5 0 0 0 7 18z"/></svg></span><b>49°</b><small>42° · dry</small></div>
-            <div class="wl-day is-rain"><span class="wl-day-name">Thu</span><span class="wl-day-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15h10a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.1 8 3.5 3.5 0 0 0 7 15z"/><path d="M9 18l-1 2M13 18l-1 2M17 18l-1 2"/></svg></span><b>47°</b><small>0.42 in rain</small></div>
-            <div class="wl-day"><span class="wl-day-name">Fri</span><span class="wl-day-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.1 11 3.5 3.5 0 0 0 7 18z"/></svg></span><b>48°</b><small>41° · dry</small></div>
-          </div>
-          <p class="wl-list-title">From your closet <span>3 pieces</span></p>
-          <ul class="wl-mock-list">
-            <li><i class="wl-tick is-done"></i><i class="wl-photo" style="background-image:url(img/landing/rain-shell.jpg)"></i><span><b>Black rain shell</b><small class="is-rain">Rain on Thu</small></span></li>
-            <li><i class="wl-tick"></i><i class="wl-photo" style="background-image:url(img/landing/sweater.jpg)"></i><span><b>Grey merino sweater</b><small>One per day</small></span></li>
-            <li><i class="wl-tick"></i><i class="wl-photo" style="background-image:url(img/landing/jeans.jpg)"></i><span><b>Dark jeans</b><small>Bottoms for the trip</small></span></li>
-          </ul>
+          <h2 class="wl-city">Seattle, Washington</h2>
+          <p class="wl-summary">Rain on Thursday. <span>Wed, Dec 9 to Fri, Dec 11</span></p>
+          <div class="wl-days"><div class="day-card is-cool"><p class="day-date">Wed Dec 9</p><div class="day-cond"><span aria-hidden="true" class="day-icon"><svg aria-hidden="true" fill="none" focusable="false" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 24 24" width="20"><path d="M7 18a4 4 0 0 1-.6-8A6 6 0 0 1 18 9.5a3.5 3.5 0 0 1-.5 8.5z"></path></svg></span><span>Cool, dry</span></div><p class="day-high">50°</p><p class="day-low">42°</p><p class="day-rain">0.00 in rain</p></div><div class="day-card is-rain"><p class="day-date">Thu Dec 10</p><div class="day-cond"><span aria-hidden="true" class="day-icon"><svg aria-hidden="true" fill="none" focusable="false" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 24 24" width="20"><path d="M7 15a4 4 0 0 1-.6-8A6 6 0 0 1 18 6.5a3.5 3.5 0 0 1-.5 8.5z"></path><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3"></path></svg></span><span>Rain</span></div><p class="day-high">50°</p><p class="day-low">42°</p><p class="day-rain">0.40 in rain</p></div><div class="day-card is-cool"><p class="day-date">Fri Dec 11</p><div class="day-cond"><span aria-hidden="true" class="day-icon"><svg aria-hidden="true" fill="none" focusable="false" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 24 24" width="20"><path d="M7 18a4 4 0 0 1-.6-8A6 6 0 0 1 18 9.5a3.5 3.5 0 0 1-.5 8.5z"></path></svg></span><span>Cool, dry</span></div><p class="day-high">50°</p><p class="day-low">42°</p><p class="day-rain">0.00 in rain</p></div></div>
+        </section>
+        <div class="wl-below">
+          <section class="wl-alert">
+            <div class="wl-alert-head"><span class="alert-icon"><svg aria-hidden="true" fill="none" focusable="false" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 24 24" width="20"><path d="M4 12a8 8 0 0 1 16 0z"></path><path d="M12 12v6a2 2 0 0 0 4 0"></path></svg></span><p>Rain expected Thu Dec 10, but there's no waterproof jacket in your closet.</p></div>
+            <span class="btn btn-sm">I have one</span>
+            <p class="wl-alert-or">Or get one <b>Packable rain shell</b> <span class="wl-example">Example product</span></p>
+          </section>
+          <section class="wl-list">
+            <p class="wl-list-title">From your closet <span class="badge badge-count">3 pieces</span></p>
+            <ul>
+              <li class="wl-row"><span class="wl-tick is-done"><svg aria-hidden="true" fill="none" focusable="false" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 24 24" width="20"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span><span class="wl-photo" style="background-image:url(img/landing/sweater.jpg)"></span><span class="wl-row-text"><b>Grey merino sweater</b><small>One per day</small></span><span class="wl-chev"><svg aria-hidden="true" fill="none" focusable="false" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 24 24" width="20"><path d="M9 6l6 6-6 6"></path></svg></span></li>
+              <li class="wl-row"><span class="wl-tick"></span><span class="wl-photo" style="background-image:url(img/landing/jeans.jpg)"></span><span class="wl-row-text"><b>Dark jeans</b><small>Bottoms for the trip</small></span><span class="wl-chev"><svg aria-hidden="true" fill="none" focusable="false" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 24 24" width="20"><path d="M9 6l6 6-6 6"></path></svg></span></li>
+              <li class="wl-row"><span class="wl-tick"></span><span class="wl-photo" style="background-image:url(img/landing/sneakers.jpg)"></span><span class="wl-row-text"><b>White sneakers</b><small>Everyday shoes</small></span><span class="wl-chev"><svg aria-hidden="true" fill="none" focusable="false" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 24 24" width="20"><path d="M9 6l6 6-6 6"></path></svg></span></li>
+            </ul>
+          </section>
         </div>
-        <div class="wl-chip"><span class="wl-chip-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg></span><span><b>Chicago: no warm coat yet</b><small>Nights below 40°F next week</small></span></div>
       </div>
     </div>
   </section>
