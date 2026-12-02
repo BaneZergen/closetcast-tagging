@@ -34,21 +34,27 @@
         </div>
       </div>
 
-      <!-- Hero visual: one moment, a half-packed suitcase, with three chips that tell the story
-           (Seattle rain, a piece packed from your closet, the missing rain jacket). -->
-      <div class="wl-visual" aria-hidden="true">
-        <div class="wl-photo-card"><img src="img/landing/suitcase.jpg" alt=""></div>
-        <div class="wl-chip wl-chip-weather">
-          <span class="wl-avatar">M</span>
-          <span class="wl-chip-text"><b>Hi Maya, Seattle is 3 days away.</b><small><span class="wl-rain"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15h10a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.1 8 3.5 3.5 0 0 0 7 15z"/><path d="M9 18l-1 2M13 18l-1 2M17 18l-1 2"/></svg></span>Rain on Thursday, 0.4 in</small></span>
+      <!-- Hero visual: three small pieces of the app, overlapping (weather, packing list, missing piece). -->
+      <div class="wl-ui" aria-hidden="true">
+        <div class="wl-card wl-trip">
+          <div class="wl-trip-top"><span class="wl-hi">Hi Maya</span><span class="badge badge-live">Live forecast</span></div>
+          <p class="wl-city">Seattle</p>
+          <p class="wl-sum">Rain on Thursday</p>
+          <div class="wl-days">
+            <div class="wl-day"><span>Wed</span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.1 11 3.5 3.5 0 0 0 7 18z"/></svg><b>49°</b></div>
+            <div class="wl-day is-rain"><span>Thu</span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15h10a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.1 8 3.5 3.5 0 0 0 7 15z"/><path d="M9 18l-1 2M13 18l-1 2M17 18l-1 2"/></svg><b>47°</b></div>
+            <div class="wl-day"><span>Fri</span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.1 11 3.5 3.5 0 0 0 7 18z"/></svg><b>48°</b></div>
+          </div>
         </div>
-        <div class="wl-chip wl-chip-packed">
-          <span class="wl-check"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
-          <span class="wl-chip-text"><b>Grey merino sweater</b><small>Packed from your closet</small></span>
+        <div class="wl-card wl-list">
+          <p class="wl-list-title">From your closet</p>
+          <p class="wl-item"><span class="wl-tick is-done"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Grey merino sweater</p>
+          <p class="wl-item"><span class="wl-tick is-done"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Dark jeans</p>
+          <p class="wl-item"><span class="wl-tick"></span>White sneakers</p>
         </div>
-        <div class="wl-chip wl-chip-missing">
-          <span class="wl-umbrella"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 12v6a2 2 0 0 0 4 0"/></svg></span>
-          <span class="wl-chip-text"><b>No rain jacket in your closet</b><small>Rain expected Thursday</small></span>
+        <div class="wl-card wl-missing">
+          <span class="wl-umb"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 12v6a2 2 0 0 0 4 0"/></svg></span>
+          <span><b>No rain jacket</b><small>Rain expected Thursday</small></span>
         </div>
       </div>
     </div>
@@ -75,6 +81,6 @@
     </div>
   </section>
 
-  <footer class="wl-foot"><a class="link link-muted" href="https://open-meteo.com" target="_blank" rel="noopener">Weather data by Open-Meteo</a> · <a class="link link-muted" href="https://unsplash.com/@evgeniy_b" target="_blank" rel="noopener">Photo: Evgeniy Beloshytskiy / Unsplash</a></footer>
+  <footer class="wl-foot"><a class="link link-muted" href="https://open-meteo.com" target="_blank" rel="noopener">Weather data by Open-Meteo</a></footer>
 </body>
 </html>
