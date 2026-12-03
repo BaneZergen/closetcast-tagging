@@ -452,7 +452,7 @@ body.is-locked { overflow: hidden; }   /* page behind a panel or pop-up */
 .badge-check { background: var(--alert-tint); color: var(--alert-ink); }   /* "Needs a check" */
 .badge-unused { background: var(--surface-sunken); color: var(--disabled-ink); }
 .badge-later { background: var(--lavender); color: var(--ink); }
-.badge-count { height: 30px; padding: 0 12px; font-size: 14px; }            /* "8 pieces" next to a heading */
+.badge-count { height: 30px; padding: 0 12px; font-size: 14px; background: var(--surface-field); }   /* a count is neutral: cream */            /* "8 pieces" next to a heading */
 .badge-sky { height: 32px; padding: 0 14px; background: var(--on-sky); color: var(--on-pastel); font: 500 16px var(--font); }
 .badge.is-new { animation: pop-in var(--t-base) var(--ease-in); }           /* "Checked" pops 0.8 to 1 */
 
@@ -579,17 +579,9 @@ body.is-locked { overflow: hidden; }   /* page behind a panel or pop-up */
 }
 .day-card.is-rain { background: var(--baby-blue-soft); }
 .day-date { margin: 0 0 10px; font-size: 16px; }
-.day-cond { display: flex; align-items: center; gap: 8px; font: 600 13px var(--font); color: var(--ink); }
-.day-icon {
-  display: inline-flex; align-items: center; justify-content: center; flex: none;
-  width: 40px; height: 40px; border-radius: 50%; background: var(--surface-card);
-}
-/* Each weather gets its brand colour at full strength; the icon stays navy (Dec 2) */
-.day-card.is-rain .day-icon { background: var(--baby-blue); }
-.day-card.is-cold .day-icon { background: var(--lavender); }
-.day-card.is-mild .day-icon { background: var(--butter); }
-.day-card.is-cool .day-icon { background: var(--mint); }
-.day-icon svg { width: 22px; height: 22px; }
+.day-cond { display: flex; align-items: center; gap: 6px; font: 600 13px var(--font); color: var(--ink); }
+.day-icon { display: inline-flex; flex: none; }   /* a plain navy icon, no chip (Dec 2: calmer page; rain days keep their blue tile) */
+.day-icon svg { width: 20px; height: 20px; }
 .day-high { margin: 12px 0 2px; font: 300 40px/1 var(--font); }
 .day-low { font-size: 16px; }
 .day-rain { margin-top: 8px; font-size: 13px; color: var(--ink-muted); }
@@ -988,7 +980,7 @@ body.is-locked { overflow: hidden; }   /* page behind a panel or pop-up */
   .day-date { margin-bottom: 6px; font-size: 13px; }
   .day-cond { justify-content: center; }
   .day-cond > span:not(.day-icon) { display: none; }   /* phone shows the icon only */
-  .day-icon { width: 30px; height: 30px; }
+  .day-icon svg { width: 24px; height: 24px; }
   .day-high { margin-top: 6px; font-size: 26px; }
   .day-low, .day-rain { font-size: 13px; }
   .piece-card { padding: 8px 8px 12px; }

@@ -76,7 +76,7 @@
 .trip-badges { flex: none; }
 
 /* ---------- Day cards: cold and mild colours (rain and cool are in styles.css) ---------- */
-.day-card .day-cond { color: var(--ink); }   /* Dec 2: navy labels; the colour is in the icon chip */
+.day-card .day-cond { color: var(--ink); }   /* Dec 2: navy labels and plain icons */
 .day-card { min-width: 0; }
 .day-date { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
@@ -117,7 +117,7 @@
 .trip-added-line { margin-top: 6px; display: flex; }
 .trip-added {
   display: inline-flex; align-items: center; height: 22px; padding: 0 8px;
-  border-radius: var(--radius-pill); background: var(--baby-blue); color: var(--ink);
+  border-radius: var(--radius-pill); background: var(--surface-field); color: var(--ink);
   font: 600 13px var(--font);
 }
 
@@ -196,10 +196,8 @@
   .packing-name { white-space: normal; }
   .packing-reason { align-items: flex-start; font-size: 13px; line-height: 1.35; }
   .packing-reason span.on-phone { white-space: normal; }
-  .packing-reason-icon { align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; }
-  .packing-reason-icon.is-rain { background: var(--baby-blue); }
-  .packing-reason-icon.is-cold { background: var(--lavender); }
-  .packing-reason-icon svg { width: 10px; height: 10px; }
+  .packing-reason-icon { margin-top: 2px; }
+  .packing-reason-icon svg { width: 13px; height: 13px; }
 
   .trip-notice, .trip-banner { flex-wrap: wrap; }
   .trip-banner-actions { width: 100%; }
@@ -229,6 +227,5 @@
 .alert-see { height: 34px; padding: 0 14px; font-size: 13px; cursor: default; }
 
 /* Alert icon: the same brand colour as that weather's day tile */
-.alert-card-v2 .alert-icon { color: var(--ink); }
-.alert-card-v2 .alert-icon.is-rain { background: var(--baby-blue); }
-.alert-card-v2 .alert-icon.is-cold { background: var(--lavender); }
+.alert-card-v2 .alert-icon { width: 28px; height: 28px; background: none; color: var(--ink); }   /* plain icon, no chip */
+.alert-card-v2 .alert-icon svg { width: 26px; height: 26px; }
