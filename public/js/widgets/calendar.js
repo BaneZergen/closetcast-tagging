@@ -74,7 +74,7 @@ function chevron(direction) {
 }
 
 export function createCalendar({ min, max, maxDays = 30, months = 2, onPick }) {
-  const state = { min, max, maxDays, months, start: null, end: null, view: monthIndex(min) };
+  const state = { min, max, maxDays, months, start: null, end: null, hover: null, view: monthIndex(min) };
 
   const prev = el("button", { type: "button", class: "icon-btn icon-btn-field", "aria-label": "Previous month",
     on: { click: () => moveView(-1) } }, [chevron("left")]);
@@ -100,22 +100,52 @@ export function createCalendar({ min, max, maxDays = 30, months = 2, onPick }) {
     return iso > state.max;
   }
 
+  // Airbnb-style range: a soft band runs from the start circle to the end circle.
+  // The button draws the band; the inner span draws the circle.
   function dayButton(iso, dayNumber) {
-    const isStart = iso === state.start;
-    const isEnd = iso === (state.end || state.start);   // a lone start also reads as the end of a 1-day range
-    const inside = state.start && state.end && iso > state.start && iso < state.end;
     const button = el("button", {
       type: "button",
-      class: "cal-day" + (isStart ? " is-start" : "") + (isEnd && state.end ? " is-end" : "") + (inside ? " is-range" : ""),
+      class: "cal-day",
       "aria-label": formatLong(iso),
       dataset: { date: iso },
-      "aria-pressed": isStart || (isEnd && state.end) ? "true" : "false",
       disabled: isDisabled(iso),
       on: { click: () => pick(iso) },
-      text: dayNumber,
-    });
+    }, [el("span", { class: "cal-num", text: String(dayNumber) })]);
+    const dow = weekdayOf(iso);
+    if (dow === 0) button.classList.add("is-row-start");
+    if (dow === 6) button.classList.add("is-row-end");
     return button;
   }
+
+  // Marks the picked range, or while only the start is picked, a preview up to the day under the pointer.
+  function paintRange() {
+    const end = state.end || (state.hover && state.hover > state.start ? state.hover : null);
+    const preview = !state.end && Boolean(end);
+    for (const button of monthsBox.querySelectorAll(".cal-day")) {
+      const iso = button.dataset.date;
+      const isStart = iso === state.start;
+      const isEnd = Boolean(end) && iso === end && end !== state.start;
+      const picked = isStart || (isEnd && !preview);
+      button.classList.toggle("is-start", isStart);
+      button.classList.toggle("has-band", Boolean(isStart && end && end !== state.start));
+      button.classList.toggle("is-end", isEnd);
+      button.classList.toggle("is-range", Boolean(state.start && end && iso > state.start && iso < end));
+      button.classList.toggle("is-preview", preview);
+      button.setAttribute("aria-pressed", String(picked));
+    }
+  }
+
+  monthsBox.addEventListener("pointerover", (event) => {
+    const day = event.target.closest?.(".cal-day");
+    if (!day || day.disabled || !state.start || state.end) return;
+    state.hover = day.dataset.date;
+    paintRange();
+  });
+  monthsBox.addEventListener("pointerleave", () => {
+    if (!state.hover) return;
+    state.hover = null;
+    paintRange();
+  });
 
   function monthBlock(index) {
     const { y, m } = monthIndexParts(index);
@@ -137,10 +167,12 @@ export function createCalendar({ min, max, maxDays = 30, months = 2, onPick }) {
     monthsBox.replaceChildren();
     for (let i = 0; i < state.months; i++) monthsBox.appendChild(monthBlock(state.view + i));
     monthsBox.style.gridTemplateColumns = state.months === 1 ? "minmax(0, 1fr)" : "";
+    paintRange();
   }
 
   // Click 1 sets the start, click 2 the end. A click before the start begins again. A third click begins again.
   function pick(iso) {
+    state.hover = null;
     if (!state.start || state.end || iso < state.start) {
       state.start = iso;
       state.end = null;

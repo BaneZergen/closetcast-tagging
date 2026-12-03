@@ -2,12 +2,13 @@
 //
 //   openEditPiece(piece, {onSaved, onDeleted})
 //     Opens the panel for one piece. "Done" saves with checked: true, closes, and calls onSaved(updatedPiece).
-//     The mock-ups show no delete control in this panel, so onDeleted is accepted but never called.
+//     For a photo the tagger could not read, the panel explains why and, when onDeleted is given,
+//     offers "Remove" next to Done; it deletes the piece and calls onDeleted(id).
 //
 // The three hints (E2 to E4) and the thermal chip are worked out here from the piece's own fields.
 
-import { getLabels, updatePiece } from "../api.js";
-import { el, openPanel, setWorking, showFieldErrors, clearFieldErrors, replaceChildren, skeleton } from "../ui.js";
+import { getLabels, updatePiece, deletePiece } from "../api.js";
+import { el, openPanel, setWorking, showFieldErrors, clearFieldErrors, replaceChildren, skeleton, toast } from "../ui.js";
 import { pieceIcon, piecePhoto } from "./piece-bits.js";
 
 const WARMTH_WORDS = { light: "Light", medium: "Medium", heavy: "Heavy" };
@@ -38,25 +39,25 @@ function loadLabels() {
 
 // ---------- The panel ----------
 
-export async function openEditPiece(piece, { onSaved, onMissing } = {}) {
+export async function openEditPiece(piece, { onSaved, onMissing, onDeleted } = {}) {
   await ensureStyles();
   const panel = openPanel({
     title: piece.readable === false ? "Tag this piece yourself" : "Edit piece",
     body: skeleton("line", 4),
     foot: [],   // an empty foot, filled with Done once the form is drawn
   });
-  fillPanel(panel, piece, onSaved, onMissing);
+  fillPanel(panel, piece, onSaved, onMissing, onDeleted);
 }
 
 // Draw the form once the labels are here, or an error with a retry.
-async function fillPanel(panel, piece, onSaved, onMissing) {
+async function fillPanel(panel, piece, onSaved, onMissing, onDeleted) {
   try {
     const labels = await loadLabels();
-    drawForm(panel, piece, labels, onSaved, onMissing);
+    drawForm(panel, piece, labels, onSaved, onMissing, onDeleted);
   } catch (error) {
     const retry = el("button", { class: "btn btn-xs", type: "button", on: { click: () => {
       replaceChildren(panel.body, skeleton("line", 4));
-      fillPanel(panel, piece, onSaved, onMissing);
+      fillPanel(panel, piece, onSaved, onMissing, onDeleted);
     } } }, [el("span", { text: "Try again" })]);
     replaceChildren(panel.body, el("div", { class: "error-box", role: "alert" }, [
       pieceIcon("alert", 20), el("span", { text: error.message }), error.retry ? retry : null,
@@ -64,7 +65,7 @@ async function fillPanel(panel, piece, onSaved, onMissing) {
   }
 }
 
-function drawForm(panel, piece, labels, onSaved, onMissing) {
+function drawForm(panel, piece, labels, onSaved, onMissing, onDeleted) {
   // What the user has picked so far. Nothing is sent until Done.
   const state = {
     name: piece.name, type: piece.type, warmth: piece.warmth,
@@ -102,8 +103,32 @@ function drawForm(panel, piece, labels, onSaved, onMissing) {
   const doneLabel = el("span", { text: "Done" });
   const done = el("button", { class: "btn btn-block", type: "button" }, doneLabel);
   const errorBox = el("div", { class: "error-box", role: "alert", hidden: true });
-  panel.body.replaceChildren(...parts.nodes, errorBox);
-  panel.foot.replaceChildren(done);
+  // A photo the tagger could not read (maybe not clothing, maybe blurry): say so, and offer Remove.
+  const unreadable = piece.readable === false;
+  const unreadableNote = unreadable
+    ? el("div", { class: "ep-unreadable" }, [pieceIcon("alert", 18), el("span", {}, [
+        el("strong", { text: "We couldn't tag this photo." }),
+        " Make sure it shows one clothing item, then tag it yourself or remove it.",
+      ])])
+    : null;
+  const removeButton = unreadable && onDeleted
+    ? el("button", { class: "btn btn-secondary", type: "button", on: { click: () => removeIt() } }, el("span", { text: "Remove" }))
+    : null;
+  async function removeIt() {
+    if (removeButton.classList.contains("is-working")) return;
+    setWorking(removeButton, true);
+    try {
+      await deletePiece(piece.id);
+      panel.close("removed");
+      onDeleted(piece.id);
+    } catch (error) {
+      setWorking(removeButton, false);
+      toast(error.message, { error: true });
+    }
+  }
+  panel.body.replaceChildren(...[unreadableNote, ...parts.nodes, errorBox].filter(Boolean));
+  panel.foot.replaceChildren(...[removeButton, done].filter(Boolean));
+  if (removeButton) done.classList.remove("btn-block");
 
   async function save() {
     if (done.classList.contains("is-working")) return;

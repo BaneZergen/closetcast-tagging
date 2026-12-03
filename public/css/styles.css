@@ -93,7 +93,7 @@
   --shadow-panel: -20px 0 60px rgba(30, 42, 74, 0.18);
   --shadow-modal: 0 30px 80px rgba(30, 42, 74, 0.25);
   --shadow-toast: 0 14px 40px rgba(30, 42, 74, 0.25);
-  --ring-hover: 0 0 0 3px var(--lavender);
+  --ring-hover: 0 8px 20px rgba(30, 42, 74, 0.08);    /* faint shadow under the hover lift; was a 3px lavender ring */
   --ring-selected: 0 0 0 3px var(--baby-blue);
 
   /* Motion */
@@ -442,12 +442,18 @@ body.is-locked { overflow: hidden; }   /* page behind a panel or pop-up */
   height: var(--badge-height); padding: 0 10px;
   border-radius: var(--radius-pill);
   font: 600 13px/18px var(--font); white-space: nowrap;
-  background: var(--lavender-soft); color: var(--ink);
+  background: var(--surface-field); color: var(--ink);
 }
 .badge svg { width: 14px; height: 14px; flex: none; }
-.badge-live { background: #E4EAFB; color: #253E78; }
-.badge-typical { background: #F1EEE4; color: #5A4A1E; }
-.badge-checked { background: var(--lavender-soft); color: var(--ink); }
+/* Status badges: cream pill, navy text, a brand-colour dot with a thin navy ring (Dec 2).
+   "Needs a check" stays amber: amber is the alert colour. */
+:is(.badge-live, .badge-typical)::before {
+  content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(30, 42, 74, 0.45);
+}
+.badge-live::before { background: var(--baby-blue); }
+.badge-typical::before { background: var(--lavender); }
+.badge-checked svg { box-sizing: content-box; padding: 2px; border-radius: 50%; background: var(--mint); }   /* the tick sits on a mint dot */
 .badge-check { background: var(--alert-tint); color: var(--alert-ink); }   /* "Needs a check" */
 .badge-unused { background: var(--surface-sunken); color: var(--disabled-ink); }
 .badge-later { background: var(--lavender); color: var(--ink); }
@@ -576,14 +582,12 @@ body.is-locked { overflow: hidden; }   /* page behind a panel or pop-up */
 }
 .day-card.is-rain { background: var(--baby-blue-soft); }
 .day-date { margin: 0 0 10px; font-size: 16px; }
-.day-cond { display: flex; align-items: center; gap: 8px; font: 600 13px var(--font); color: var(--primary-hover); }
+.day-cond { display: flex; align-items: center; gap: 8px; font: 600 13px var(--font); color: var(--ink); }
 .day-icon {
   display: inline-flex; align-items: center; justify-content: center; flex: none;
-  width: 40px; height: 40px; border-radius: 50%; background: var(--surface-field);
+  width: 40px; height: 40px; border-radius: 50%; background: var(--surface-card);   /* white on the sky */
 }
 .day-icon svg { width: 22px; height: 22px; }
-.day-card.is-rain .day-cond { color: var(--rain-ink); }
-.day-card.is-rain .day-icon { background: var(--baby-blue-soft); }
 .day-high { margin: 12px 0 2px; font: 300 40px/1 var(--font); }
 .day-low { font-size: 16px; }
 .day-rain { margin-top: 8px; font-size: 13px; color: var(--ink-muted); }
@@ -612,7 +616,8 @@ body.is-locked { overflow: hidden; }   /* page behind a panel or pop-up */
 .piece-card-closet .piece-photo { height: 210px; border-radius: 18px; }
 .piece-badge { position: absolute; left: 10px; top: 10px; }
 .piece-remove { position: absolute; right: 10px; top: 10px; opacity: 0; transition: opacity var(--t-fast); }
-.piece-card:hover .piece-remove, .piece-card:focus-within .piece-remove, .piece-card.is-hover .piece-remove { opacity: 1; }
+.piece-card:hover .piece-remove, .piece-card:focus-within .piece-remove, .piece-card.is-hover .piece-remove,
+.piece-card.is-unreadable .piece-remove { opacity: 1; }
 .piece-name {
   margin: 10px 4px 0; font: 500 16px/22px var(--font);
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;  /* 2 lines then "…" */
@@ -734,9 +739,9 @@ body.is-locked { overflow: hidden; }   /* page behind a panel or pop-up */
 /* Check-label note: softer, lavender, no product */
 .note-card {
   display: flex; gap: 14px; align-items: flex-start;
-  padding: 20px 24px; border-radius: var(--radius-lg); background: var(--lavender-soft);
+  padding: 20px 24px; border-radius: var(--radius-lg); background: var(--surface-field);
 }
-.note-card > svg { width: 20px; height: 20px; flex: none; color: #3E3780; }
+.note-card > svg { width: 20px; height: 20px; flex: none; color: var(--ink); }
 .note-text { font-size: 16px; line-height: 1.5; color: var(--ink); }
 .note-link { display: inline-block; margin-top: 8px; padding: 4px 0; font: 600 16px var(--font); color: var(--ink); }
 
@@ -826,17 +831,32 @@ body.is-locked { overflow: hidden; }   /* page behind a panel or pop-up */
 .cal-nav { display: flex; justify-content: space-between; margin-bottom: 4px; }
 .cal-months { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: -40px; }   /* titles sit between the arrows */
 .cal-title { margin: 0 0 10px; text-align: center; font: 500 18px var(--font); }
-.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 2px; column-gap: 0; }
 .cal-dow { padding: 6px 0; text-align: center; font-size: 13px; color: var(--ink-muted); }
+/* The button is the band behind a range; .cal-num is the round day */
 .cal-day {
-  height: 40px; border: none; border-radius: var(--radius-pill);
-  background: transparent; color: var(--ink); font: 400 16px var(--font);
-  transition: background-color var(--t-fast);
+  display: grid; place-items: center; height: 40px; padding: 0; border: none;
+  background: transparent; color: var(--ink); font: 400 16px var(--font); cursor: pointer;
+  --band: color-mix(in srgb, var(--lavender) 50%, white);
 }
-.cal-day:hover, .cal-day.is-hover { background: var(--surface-field); }
+.cal-num {
+  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+  transition: background-color var(--t-fast), color var(--t-fast);
+}
+.cal-day:hover:not(:disabled) .cal-num, .cal-day.is-hover .cal-num { background: var(--surface-field); }
 .cal-day:disabled { color: #A9AAAD; background: transparent; cursor: default; }
-.cal-day.is-range { background: var(--lavender-soft); }
-.cal-day.is-start, .cal-day.is-end, .cal-day[aria-pressed="true"] { background: var(--primary); color: var(--on-primary); }
+.cal-day.is-preview { --band: var(--surface-field); }
+/* Days inside the range: one continuous band, rounded where a week row starts or ends */
+.cal-day.is-range { background: var(--band); }
+.cal-day.is-range.is-row-start { border-radius: 20px 0 0 20px; }
+.cal-day.is-range.is-row-end { border-radius: 0 20px 20px 0; }
+/* Start and end: the band runs from the middle of the circle toward the other end */
+.cal-day.is-start.has-band { background: linear-gradient(to right, transparent 50%, var(--band) 50%); }
+.cal-day.is-end { background: linear-gradient(to left, transparent 50%, var(--band) 50%); }
+.cal-day.is-start.has-band.is-row-end, .cal-day.is-end.is-row-start { background: transparent; }
+.cal-day.is-start .cal-num, .cal-day[aria-pressed="true"] .cal-num { background: var(--primary); color: var(--on-primary); }
+.cal-day.is-end.is-preview .cal-num { background: var(--surface-card); box-shadow: inset 0 0 0 1.5px var(--primary); }
+.cal-day.is-range:hover:not(:disabled) .cal-num { background: var(--surface-card); }
 
 /* ---------- 20. Drop zone ---------- */
 .dropzone-frame { padding: 12px; border-radius: var(--radius-xl); background: #F1F1EE; }
@@ -1052,3 +1072,13 @@ body.is-locked { overflow: hidden; }   /* page behind a panel or pop-up */
 
 /* Greeting placeholder while GET /api/me loads */
 .skeleton-greeting { height: 64px; width: min(640px, 100%); margin: 16px 0 40px; border-radius: var(--radius-md); }
+
+/* ---------- Hover lift: cards rise 2px and grow 1.5%; list rows rise 1px ---------- */
+.tile, .trip-card, .piece-card, .card-interactive, .packing-row {
+  transition: transform 180ms var(--ease-out, ease-out), box-shadow 180ms var(--ease-out, ease-out);
+}
+:is(.tile, .trip-card, .piece-card, .card-interactive):hover { transform: translateY(-2px) scale(1.015); }
+.packing-row:hover { transform: translateY(-1px); }
+@media (prefers-reduced-motion: reduce) {
+  :is(.tile, .trip-card, .piece-card, .card-interactive, .packing-row):hover { transform: none; }
+}

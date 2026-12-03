@@ -79,7 +79,10 @@ function pieceCard(piece, { mode, fresh = false } = {}) {
   if (mode === "review") media.appendChild(badgeNode(piece, { fresh }));
 
   if (!piece.readable) {
-    card.appendChild(el("p", { class: "piece-note", text: "We couldn't read this photo. Add its tags yourself." }));
+    card.appendChild(el("p", { class: "piece-note" }, [
+      el("strong", { text: "We couldn't tag this photo." }), " Tag it yourself or remove it.",
+    ]));
+    card.classList.add("is-unreadable");   // keeps its remove button visible
   } else {
     card.appendChild(el("p", { class: "piece-name", text: piece.name }));
     if (!piece.packable) {

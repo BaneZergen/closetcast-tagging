@@ -1,0 +1,91 @@
+/* welcome.css: the landing page for signed-out visitors */
+.welcome { background: var(--surface); }
+
+/* Hero: full screen, the same soft blue/lavender/blush blobs as the sign-in art */
+.wl-hero {
+  position: relative; isolation: isolate; overflow: hidden;
+  min-height: 100vh; display: flex; flex-direction: column;
+  padding: 24px 64px 56px;
+  background: var(--surface-hero);
+}
+.wl-blob { position: absolute; z-index: -1; border-radius: 50%; pointer-events: none; }
+.wl-blob:nth-of-type(1) { width: 760px; height: 640px; left: -220px; top: -260px; background: var(--baby-blue); filter: blur(110px); }
+.wl-blob:nth-of-type(2) { width: 700px; height: 600px; right: -200px; top: 80px; background: var(--lavender); filter: blur(120px); opacity: 0.8; }
+.wl-blob:nth-of-type(3) { width: 620px; height: 520px; left: 30%; bottom: -320px; background: var(--blush); filter: blur(120px); opacity: 0.75; }
+
+.wl-top { display: flex; align-items: center; justify-content: space-between; }
+.wl-signin { background: rgba(255, 255, 255, 0.7); }
+
+.wl-body {
+  flex: 1; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: center; gap: 64px; max-width: 1280px; width: 100%; margin: 0 auto;
+}
+.wl-title { margin: 0; font: 300 76px/1.02 var(--font); letter-spacing: -1px; color: var(--ink); }
+.wl-sub { margin: 24px 0 0; max-width: 540px; font: 400 21px/1.45 var(--font); color: var(--ink-soft); }
+.wl-actions { display: flex; align-items: center; gap: 24px; margin-top: 36px; }
+.wl-cta { height: 60px; padding: 0 40px; font-size: 18px; }
+.wl-have { font-size: 16px; color: var(--ink); }
+
+/* Hero visual: three overlapping cards from the app, kept simple */
+.wl-ui { position: relative; justify-self: end; width: 100%; max-width: 600px; height: 680px; }
+.wl-card { position: absolute; border-radius: 28px; background: var(--surface-card); box-shadow: 0 24px 60px rgba(30, 42, 74, 0.12); }
+.wl-trip { top: 0; left: 0; width: 540px; padding: 26px; overflow: hidden; isolation: isolate; }
+.wl-trip > :not(.blob) { position: relative; }
+.wl-trip-top { display: flex; align-items: center; justify-content: space-between; }
+.wl-hi { font-size: 15px; color: var(--ink-soft); }
+.wl-trip .badge { height: 28px; font-size: 13px; }
+.wl-city { margin: 12px 0 0; font: 300 46px/1.05 var(--font); letter-spacing: -0.5px; color: var(--ink); }
+.wl-sum { margin: 4px 0 20px; font-size: 18px; color: var(--ink-soft); }
+.wl-days { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.wl-days .day-high { font-size: 36px; }
+.wl-list { top: 384px; right: 0; width: 300px; padding: 22px; }
+.wl-list-title { margin: 0 0 12px; font-size: 15px; font-weight: 600; color: var(--ink); }
+.wl-item { display: flex; align-items: center; gap: 12px; margin: 0; padding: 9px 0; font-size: 15px; color: var(--ink); border-top: 1px solid var(--line); }
+.wl-thumb { flex: none; width: 40px; height: 40px; border-radius: 10px; background: var(--photo-empty) center / cover no-repeat; }
+.wl-tick { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--tick-edge); color: var(--on-primary); }
+.wl-tick.is-done { border-color: var(--primary); background: var(--primary); }
+.wl-missing { top: 440px; left: 0; display: flex; align-items: center; gap: 14px; padding: 16px 22px 16px 16px; background: var(--alert-tint); }
+.wl-umb { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 14px; background: var(--surface-card); color: var(--ink); }
+.wl-missing span:last-child { display: flex; flex-direction: column; }
+.wl-missing b { font-size: 16px; font-weight: 600; color: var(--alert-ink); }
+.wl-missing small { font-size: 13px; color: var(--alert-ink); opacity: 0.85; }
+
+/* How it works: the same pastel tiles as the home page */
+.wl-steps { max-width: 1280px; margin: 0 auto; padding: 96px 64px 48px; }
+.wl-steps-title { margin: 0 0 32px; font: 300 48px/1.1 var(--font); letter-spacing: -0.5px; color: var(--ink); }
+.wl-tiles { gap: 20px; }
+.wl-tile { height: 360px; padding: 28px; }
+.wl-tile:hover { box-shadow: none; transform: none; }   /* landing step tiles are not clickable */
+.wl-tile-top { display: flex; align-items: flex-start; justify-content: space-between; }
+.wl-step-no { font: 300 44px/1 var(--font); color: var(--ink); opacity: 0.35; }
+.wl-tile-title { font: 300 36px/1.1 var(--font); letter-spacing: -0.3px; }
+.wl-tile .tile-sub { margin-top: 10px; max-width: 300px; font-size: 16px; line-height: 1.45; color: var(--ink-soft); }
+.wl-tile .tile-icon { background: rgba(255, 255, 255, 0.7); }
+/* Lavender tile, with blobs like the closet tile */
+.wl-tile-lavender { background: var(--lavender); }
+.wl-tile-lavender .blob:nth-of-type(1) { right: -90px; top: -90px; width: 260px; height: 220px; background: var(--baby-blue); filter: blur(60px); opacity: 0.8; }
+.wl-tile-lavender .blob:nth-of-type(2) { left: -80px; bottom: -100px; width: 240px; height: 200px; background: var(--lavender-soft); filter: blur(50px); opacity: 1; }
+/* Blue tile: a soft lavender corner and a pale bottom glow */
+.tile-plan.wl-tile .blob:nth-of-type(1) { right: -100px; top: -100px; width: 260px; height: 220px; background: var(--lavender); filter: blur(60px); opacity: 0.7; }
+.tile-plan.wl-tile .blob:nth-of-type(2) { left: -80px; bottom: -110px; width: 260px; height: 200px; background: var(--baby-blue-soft); filter: blur(50px); opacity: 1; }
+.wl-foot { max-width: 1280px; margin: 0 auto; padding: 8px 64px 40px; font-size: 13px; }
+
+@media (max-width: 959px) {
+  .wl-hero { padding: 16px 20px 40px; min-height: auto; }
+  .wl-body { grid-template-columns: minmax(0, 1fr); gap: 40px; padding-top: 48px; }
+  .wl-title { font-size: 46px; }
+  .wl-sub { font-size: 18px; }
+  .wl-actions { flex-wrap: wrap; gap: 16px; }
+  .wl-ui { justify-self: center; max-width: 350px; height: 640px; }
+  .wl-trip { width: 100%; padding: 18px; }
+  .wl-days .day-card { padding: 10px 6px; }
+  .wl-days .day-high { font-size: 28px; }
+  .wl-city { font-size: 34px; }
+  .wl-list { top: 330px; width: 250px; }
+  .wl-missing { left: 0; top: auto; bottom: 0; }
+  .wl-steps { padding: 48px 20px 24px; }
+  .wl-steps-title { font-size: 34px; }
+  .wl-tiles { grid-template-columns: minmax(0, 1fr); }
+  .wl-tile { height: 240px; }
+  .wl-foot { padding: 8px 20px 32px; }
+}

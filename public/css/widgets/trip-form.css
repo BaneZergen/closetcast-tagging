@@ -16,19 +16,40 @@
 .trip-dates-wrap .calendar { position: absolute; left: 0; right: 0; top: calc(100% + 8px); z-index: 3; }
 
 /* "Live forecast" or "Typical weather" note (G3, G4) */
-.trip-note { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; font-size: 16px; color: var(--ink-soft); }
-.trip-note .badge { height: 26px; padding: 0 10px; font-size: 13px; white-space: nowrap; }
+.trip-note {
+  display: flex; align-items: flex-start; gap: 10px; margin: 10px 0 0; padding: 10px 14px;
+  border-radius: 14px; font-size: 14px; line-height: 1.4; color: var(--ink-soft);
+}
+.trip-note svg { flex: none; margin-top: 1px; }
+.trip-note strong { font-weight: 600; color: var(--ink); }
+.trip-note.is-live, .trip-note.is-typical { background: var(--surface-field); }
+.trip-note svg { color: var(--ink); }
 
 /* Reserve nothing when empty; the messages take their own line when they appear */
 .trip-error-slot:empty { display: none; }
 .trip-error-slot .field-error .link { font-size: 14px; }
 
 /* Empty closet: the fields are dim and a hint explains why (C1) */
-.trip-closet-hint {
-  display: flex; align-items: center; gap: 8px; margin: 0;
-  font-size: 16px; color: var(--ink-soft);
+/* Empty closet (or unsaved pieces): a soft callout with one clear next step */
+.trip-closet-callout {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 14px 14px 16px; border-radius: 20px;
+  background: linear-gradient(120deg, var(--baby-blue-soft), var(--lavender-soft));
 }
-.trip-closet-hint svg { flex: none; }
+.trip-closet-callout.is-drafts { background: linear-gradient(120deg, var(--alert-tint), var(--butter)); }
+.trip-callout-icon {
+  flex: none; display: grid; place-items: center; width: 40px; height: 40px;
+  border-radius: 50%; background: var(--surface-card); color: var(--ink);
+}
+.is-drafts .trip-callout-icon { color: var(--alert-ink); }
+.trip-callout-text { flex: 1; min-width: 0; }
+.trip-callout-title { margin: 0; font-size: 15px; font-weight: 600; color: var(--ink); }
+.trip-callout-sub { margin: 2px 0 0; font-size: 14px; color: var(--ink-soft); }
+.trip-callout-btn { flex: none; white-space: nowrap; }
+@media (max-width: 480px) {
+  .trip-closet-callout { flex-wrap: wrap; }
+  .trip-callout-btn { width: 100%; }
+}
 
 /* Home page: the form in its own white card (C1) */
 .trip-form-card {
@@ -42,3 +63,7 @@
   .trip-form-card { padding: 24px 20px; border-radius: 28px; }
 }
 .trip-dates-wrap .field { caret-color: transparent; }
+
+/* "ClosetCast packs for US trips for now": a note, not an error */
+.trip-city-info { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0 0; font-size: 14px; color: var(--ink-soft); }
+.trip-city-info svg { flex: none; margin-top: 1px; }

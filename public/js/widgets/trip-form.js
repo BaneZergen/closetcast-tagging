@@ -22,14 +22,17 @@ if (![...document.querySelectorAll('link[rel="stylesheet"]')].some((link) => lin
 // Icons the shared set does not have (paths copied from G1 and C1).
 ICONS["tf-pin"] = { paths: ["M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"], circles: [[12, 9.5, 2.5]] };
 ICONS["tf-calendar"] = { paths: ["M3 10h18M8 3v4M16 3v4"] };
+ICONS["tf-cloud"] = { paths: ["M7 18h10a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.1 11 3.5 3.5 0 0 0 7 18z"],
+  tint: { color: "var(--baby-blue)", paths: ["M7 18h10a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.1 11 3.5 3.5 0 0 0 7 18z"] } };
+ICONS["tf-clock"] = { paths: ["M12 7.5V12l3 2"], circles: [[12, 12, 9]], tint: { color: "var(--butter)", circles: [[12, 12, 9]] } };
 ICONS["tf-info"] = { paths: ["M12 11v6M12 7.5v.5"], circles: [[12, 12, 9]] };
 
 const SEARCH_DELAY_MS = 250;
 const MAX_TRIP_DAYS = 30;       // the server refuses longer trips
 const MAX_DAYS_AHEAD = 365;     // and trips that START more than a year away
 const PHONE_QUERY = "(max-width: 759px)";
-const CLOSET_EMPTY_MESSAGE = "Add a few pieces first so we can pack from your closet.";
 const NOT_FOUND_MESSAGE = "We couldn't find that city. Try adding the state.";
+const US_ONLY_MESSAGE = "ClosetCast packs for US trips for now. Try a US city, like Seattle or Austin.";
 
 // The calendar icon has a rounded rectangle, which icon() cannot draw, so it is added by hand.
 function calendarIcon() {
@@ -85,14 +88,15 @@ export function mountTripForm(container, { closet, compact = false } = {}) {
   // Uploaded but unsaved pieces (drafts) get their own line, since that is the easiest way to get stuck.
   const drafts = (closet && closet.drafts) || 0;
   const closetHint = closetEmpty
-    ? el("p", { class: "trip-closet-hint" }, [
-        icon("tf-info", { size: 18 }),
-        el("span", {}, [
-          drafts
-            ? `You have ${drafts} ${drafts === 1 ? "piece" : "pieces"} waiting to be saved. `
-            : CLOSET_EMPTY_MESSAGE + " ",
-          el("a", { class: "link link-strong", href: "/add.html", text: drafts ? "Finish saving →" : "Add pieces →" }),
+    ? el("div", { class: "trip-closet-callout" + (drafts ? " is-drafts" : "") }, [
+        el("span", { class: "trip-callout-icon" }, [icon(drafts ? "alert" : "hanger", { size: 20 })]),
+        el("div", { class: "trip-callout-text" }, [
+          el("p", { class: "trip-callout-title",
+            text: drafts ? `${drafts} ${drafts === 1 ? "piece" : "pieces"} waiting to be saved` : "Your closet is empty" }),
+          el("p", { class: "trip-callout-sub",
+            text: drafts ? "Save them first, then we can pack." : "Add a few pieces to pack from." }),
         ]),
+        el("a", { class: "btn btn-sm trip-callout-btn", href: "/add.html" }, [el("span", { text: drafts ? "Finish saving" : "Add pieces" })]),
       ])
     : null;
 
@@ -149,9 +153,12 @@ export function mountTripForm(container, { closet, compact = false } = {}) {
     note.replaceChildren();
     if (!state.place || !state.start || !state.end) return;
     const live = state.end <= state.place.forecast_until;
-    note.appendChild(el("p", { class: "trip-note" }, [
-      el("span", { class: "badge " + (live ? "badge-live" : "badge-typical"), text: live ? "Live forecast" : "Typical weather" }),
-      el("span", { text: live ? "Live forecast available." : "No forecast yet. We'll use typical weather for now." }),
+    // One tinted line: an icon, a bold label, then a short explanation.
+    note.appendChild(el("p", { class: "trip-note " + (live ? "is-live" : "is-typical") }, [
+      icon(live ? "tf-cloud" : "tf-clock", { size: 18 }),
+      el("span", {}, live
+        ? [el("strong", { text: "Live forecast" }), " for these dates."]
+        : [el("strong", { text: "Typical weather for now." }), " We'll update it 2 weeks before you go."]),
     ]));
   }
 
@@ -205,11 +212,16 @@ export function mountTripForm(container, { closet, compact = false } = {}) {
     const id = ++state.searchId;
     state.query = text;
     try {
-      const { places } = await searchPlaces(text);
+      const { places, outside_us: outsideUs } = await searchPlaces(text);
       if (id !== state.searchId) return;   // the user typed more since: this answer is old
       state.suggestions = places;
       state.active = 0;
-      if (places.length === 0) {
+      if (places.length === 0 && outsideUs) {
+        // A real place, just not in the US: a friendly note, not an error.
+        hideSuggestions();
+        cityError.replaceChildren(el("p", { class: "trip-city-info" }, [icon("tf-info", { size: 18 }), el("span", { text: US_ONLY_MESSAGE })]));
+        setCityInvalid(false);
+      } else if (places.length === 0) {
         hideSuggestions();
         showError(cityError, NOT_FOUND_MESSAGE);
         setCityInvalid(true);
@@ -281,11 +293,18 @@ export function mountTripForm(container, { closet, compact = false } = {}) {
   const phone = window.matchMedia(PHONE_QUERY);
   const compactCalendar = () => compact || phone.matches;   // one month on small screens
 
-  // Built when a city is picked, because the first day that can be chosen is "today" in that city.
+  // "Today" is the city's own date once a city is picked; before that, the browser's date.
+  // Picking the city afterwards tightens the limits (applyPlaceLimits) and drops dates that no longer fit.
+  function todayIso() {
+    if (state.place) return state.place.today;
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  }
+
   function ensureCalendar() {
     if (state.calendar) return;
     state.calendar = createCalendar({
-      min: state.place.today, max: addDays(state.place.today, MAX_DAYS_AHEAD),
+      min: todayIso(), max: addDays(todayIso(), MAX_DAYS_AHEAD),
       maxDays: MAX_TRIP_DAYS, months: compactCalendar() ? 1 : 2,
       onPick(start, end) {
         state.start = start; state.end = end;
@@ -299,10 +318,10 @@ export function mountTripForm(container, { closet, compact = false } = {}) {
 
   function openCalendar() {
     if (state.calendarOpen) return;
-    if (!state.place) { cityInput.focus(); return; }   // "today" depends on the city, so the city comes first
+    ensureCalendar();                 // dates can come before the city
     state.calendarOpen = true;
     state.calendar.setRange(state.start, state.end);
-    state.calendar.showMonthOf(state.start || state.place.today);
+    state.calendar.showMonthOf(state.start || todayIso());
     state.calendar.element.hidden = false;
     datesInput.setAttribute("aria-expanded", "true");
     document.addEventListener("pointerdown", onOutsidePointer, true);

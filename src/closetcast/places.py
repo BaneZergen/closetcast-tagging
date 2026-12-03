@@ -34,10 +34,19 @@ def forecast_until(today: date) -> date:
     return today + timedelta(days=weather.FORECAST_DAYS - 1)
 
 
+# Real cities and towns. Leaves out parts of a city (PPLX, e.g. "Bach Mai, Hanoi"), localities, ruins and the like.
+TOWN_CODES = {"PPL", "PPLA", "PPLA2", "PPLA3", "PPLA4", "PPLA5", "PPLC", "PPLG", "PPLS"}
+
+
 def is_town(result: dict) -> bool:
-    """A populated place (feature codes PPL, PPLA, PPLC and so on), not a county or an airport of that name."""
-    return (str(result.get("feature_code") or "").startswith("PPL")
+    """A city or town, not a county, a neighborhood or an airport of that name."""
+    return (str(result.get("feature_code") or "") in TOWN_CODES
             and bool(result.get("name")) and "latitude" in result and "longitude" in result)
+
+
+def in_us(result: dict) -> bool:
+    """ClosetCast plans US trips only: the packing results were tested on US cities (Dec 2, 2026)."""
+    return str(result.get("country_code") or "").upper() == "US"
 
 
 def place_json(result: dict) -> dict:
@@ -47,8 +56,8 @@ def place_json(result: dict) -> dict:
     zone = known_zone(result.get("timezone"))
     today = db.today_in(zone)
     return {
-        # "Portland, Oregon, US": the same label weather.geocode builds
-        "label": ", ".join(part for part in [name, admin1, result.get("country_code")] if part),
+        # "Portland, Oregon", the way weather sites show US cities
+        "label": ", ".join(part for part in [name, admin1] if part),
         "name": name, "admin1": admin1,
         "latitude": result["latitude"], "longitude": result["longitude"], "timezone": zone,
         "today": today.isoformat(),  # the calendar disables earlier days
@@ -81,21 +90,25 @@ def matches(result: dict, wanted: list[str]) -> bool:
     return all(any(name.startswith(part) for name in names if name) for part in wanted)
 
 
-def search(q: str, count: int = 5) -> list[dict]:
-    """Up to `count` towns matching what the user has typed so far. One geocoder call."""
+def search(q: str, count: int = 5) -> tuple[list[dict], bool]:
+    """Up to `count` US towns matching what the user has typed, and whether only places abroad matched.
+    One geocoder call."""
     # The geocoder matches the city name alone, so "Portland, Maine" is sent as "Portland" and
     # the text after the first comma narrows the answers here.
     name, _, rest = q.partition(",")
     name, wanted = name.strip(), [squash(part) for part in rest.split(",") if squash(part)]
     if len(name) < 2:
-        return []  # ", Maine" names no city
-    # Ask for 10, because some are not towns and are dropped. With a state typed, ask for more to filter.
-    data = weather.fetch(weather.GEO_URL, {"name": name, "count": 50 if wanted else 10,
-                                           "language": "en", "format": "json"})
+        return [], False  # ", Maine" names no city
+    # Ask for 50: towns abroad, counties and neighborhoods are dropped, and a state typed narrows it further.
+    data = weather.fetch(weather.GEO_URL, {"name": name, "count": 50, "language": "en", "format": "json"})
     if not isinstance(data, dict):  # JSON, but not the object the geocoder normally sends
         raise weather.WeatherUnavailable("unexpected geocoder answer")
-    towns = [result for result in data.get("results") or [] if is_town(result) and matches(result, wanted)]
-    return [place_json(result) for result in towns[:count]]
+    towns = [result for result in data.get("results") or [] if is_town(result)]
+    us = [result for result in towns if in_us(result) and matches(result, wanted)]
+    us.sort(key=lambda result: -(result.get("population") or 0))  # bigger cities first; ties keep the geocoder's order
+    # The note is only for a place that exists abroad and nowhere in the US ("Hanoi"), not a typo in the state.
+    abroad_only = not any(in_us(result) for result in towns) and any(not in_us(result) for result in towns)
+    return [place_json(result) for result in us[:count]], abroad_only
 
 
 def weather_for(place: dict, start: date, end: date, today: date) -> dict:
@@ -121,6 +134,7 @@ def get_places(q: str = "", user: dict = Depends(auth.require_user)):
     if not 2 <= len(q) <= 80:
         return {"places": []}  # too short to search or too long to be a city: no geocoder call
     try:
-        return {"places": search(q)}
+        found, abroad_only = search(q)
+        return {"places": found, "outside_us": True} if abroad_only else {"places": found}
     except weather.WeatherUnavailable:
         raise ApiError(503, LOOKUP_DOWN, retry=True) from None

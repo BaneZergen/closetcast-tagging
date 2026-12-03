@@ -181,9 +181,9 @@ def card_line(weather: dict | None, rain_days, cold_days) -> str:
     if rain_days:
         first = rain_days[:1]
         if is_typical(weather):
-            rain = "rain likely " + weekdays(first)
+            rain = "rain likely " + weekdays(first, long=True)
         else:
-            rain = "rain on " + weekdays(first, long=not cold_days)
+            rain = "rain on " + weekdays(first, long=True)
         return "Cold nights, " + rain if cold_days else rain[:1].upper() + rain[1:]
     if cold_days:
         return "Cold nights"

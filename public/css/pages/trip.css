@@ -76,17 +76,14 @@
 .trip-badges { flex: none; }
 
 /* ---------- Day cards: cold and mild colours (rain and cool are in styles.css) ---------- */
-.day-card.is-cold .day-icon { background: var(--lavender-soft); }
-.day-card.is-cold .day-cond { color: #3E3780; }
-.day-card.is-mild .day-icon { background: var(--alert-tint); }
-.day-card.is-mild .day-cond { color: var(--alert-ink); }
+.day-card .day-cond { color: var(--ink); }   /* Dec 2: navy labels; the colour is in the two-tone icon */
 .day-card { min-width: 0; }
 .day-date { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* Long trips (I9): arrows either side of the cards, and "Days 1 to 7 of 10" under them */
+/* Long trips (I9): arrows either side of the cards (the "Days 1 to 7 of 10" note was removed Dec 2) */
 .day-pager {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 12px;
-  grid-template-areas: "prev strip next" "note note note";
+  grid-template-areas: "prev strip next";
 }
 .day-pager .day-strip { grid-area: strip; max-width: none; }
 .day-pager .is-prev { grid-area: prev; }
@@ -116,12 +113,11 @@
 }
 .packing-reason-icon { flex: none; display: flex; }
 .packing-reason-icon svg { width: 14px; height: 14px; }
-.packing-reason-icon.is-rain { color: var(--rain-ink); }
-.packing-reason-icon.is-cold { color: #3E3780; }
+.packing-reason-icon { color: var(--ink); }
 .trip-added-line { margin-top: 6px; display: flex; }
 .trip-added {
   display: inline-flex; align-items: center; height: 22px; padding: 0 8px;
-  border-radius: var(--radius-pill); background: var(--baby-blue-soft); color: var(--rain-ink);
+  border-radius: var(--radius-pill); background: var(--surface-field); color: var(--ink);
   font: 600 13px var(--font);
 }
 
@@ -132,7 +128,7 @@
 }
 .trip-notice-text { display: flex; align-items: center; gap: 10px; font-size: 16px; line-height: 1.45; }
 .trip-notice-icon { flex: none; display: flex; color: var(--ink-soft); }
-.trip-notice-icon.is-tag { color: #7A5A00; }
+.trip-notice-icon.is-tag { color: var(--alert-ink); }   /* amber notice */
 .trip-notice-icon svg { width: 20px; height: 20px; }
 .trip-notice .btn { flex: none; }
 
@@ -141,7 +137,7 @@
   margin: 0 0 20px; padding: 18px 20px; display: flex; gap: 14px; align-items: flex-start;
   border-radius: var(--radius-lg); background: var(--baby-blue-soft);
 }
-.trip-banner-icon { flex: none; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 12px; background: var(--surface-card); color: var(--rain-ink); }
+.trip-banner-icon { flex: none; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 12px; background: var(--surface-card); color: var(--ink); }
 .trip-banner-icon svg { width: 20px; height: 20px; }
 .trip-banner-text { flex: 1; min-width: 0; }
 .trip-banner-title { font: 600 16px/24px var(--font); }
@@ -183,7 +179,7 @@
   /* The cards take the full width; the arrows move to the right of the note (I9 on a phone). */
   .day-pager {
     grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 8px;
-    grid-template-areas: "strip strip strip" "note prev next";
+    grid-template-areas: "strip strip strip" ". prev next";
   }
   .day-pager .day-pager-btn { margin-top: 10px; }
   .day-pager-btn { width: 36px; height: 36px; }
@@ -201,10 +197,35 @@
   .packing-reason { align-items: flex-start; font-size: 13px; line-height: 1.35; }
   .packing-reason span.on-phone { white-space: normal; }
   .packing-reason-icon { align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; }
-  .packing-reason-icon.is-rain { background: var(--baby-blue-soft); }
-  .packing-reason-icon.is-cold { background: var(--lavender-soft); }
+  .packing-reason-icon { background: var(--surface-field); }
   .packing-reason-icon svg { width: 10px; height: 10px; }
 
   .trip-notice, .trip-banner { flex-wrap: wrap; }
   .trip-banner-actions { width: 100%; }
 }
+
+/* Untagged pieces: a warm yellow notice with the count in bold */
+.trip-notice.is-tags { background: var(--alert-tint); color: var(--alert-ink); }
+.trip-notice.is-tags strong { font-weight: 700; }
+
+/* Missing-piece card, roomier (Dec 2): title + when, one button, a quiet shop line */
+.alert-card-v2 { gap: 18px; padding: 24px; }
+.alert-card-v2 .alert-head { gap: 14px; align-items: center; }
+.alert-title { margin: 0; font: 600 17px/1.3 var(--font); color: var(--ink); }
+.alert-when { margin: 4px 0 0; font-size: 14px; line-height: 1.45; color: var(--ink-muted); }
+.alert-have { align-self: flex-start; }
+.alert-shop { padding-top: 16px; border-top: 1px solid var(--line); }
+.alert-shop-label { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 13px; color: var(--ink-muted); }
+.alert-example { padding: 2px 8px; border-radius: var(--radius-pill); background: var(--surface-field); font-size: 11px; font-weight: 600; color: var(--ink-muted); }
+.alert-product { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px; border-radius: 18px; background: var(--surface); }
+.alert-product-photo { flex: none; width: 64px; height: 64px; border-radius: 14px; object-fit: cover; background: var(--surface-card); }
+.alert-product-text { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.alert-brand { font-size: 12px; font-weight: 600; letter-spacing: 0.4px; text-transform: uppercase; color: var(--ink-muted); }
+.alert-shop-name { font: 500 16px var(--font); color: var(--ink); }
+.alert-note { font-size: 13px; color: var(--ink-muted); }
+.alert-product-buy { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.alert-price { font: 600 16px var(--font); color: var(--ink); }
+.alert-see { height: 34px; padding: 0 14px; font-size: 13px; cursor: default; }
+
+/* Alert icon: the same two-tone drawing as the day tiles */
+.alert-card-v2 .alert-icon { background: var(--surface-field); color: var(--ink); }   /* cream chip, two-tone icon */

@@ -21,12 +21,18 @@ Object.assign(ICONS, {
   "trip-next": { paths: ["M9 6l6 6-6 6"] },
   "trip-dots": { circles: [[5, 12, 1.2], [12, 12, 1.2], [19, 12, 1.2]] },
   "trip-info": { paths: ["M12 11v6M12 7.5v.5"], circles: [[12, 12, 9]] },
-  "trip-cloud": { paths: ["M7 18a4 4 0 0 1-.6-8A6 6 0 0 1 18 9.5a3.5 3.5 0 0 1-.5 8.5z"] },
-  "trip-rain": { paths: ["M7 15a4 4 0 0 1-.6-8A6 6 0 0 1 18 6.5a3.5 3.5 0 0 1-.5 8.5z", "M8 18l-1 3M12 18l-1 3M16 18l-1 3"] },
+  "trip-cloud": { paths: ["M7 18a4 4 0 0 1-.6-8A6 6 0 0 1 18 9.5a3.5 3.5 0 0 1-.5 8.5z"],
+    tint: { color: "var(--mint)", paths: ["M7 18a4 4 0 0 1-.6-8A6 6 0 0 1 18 9.5a3.5 3.5 0 0 1-.5 8.5z"] } },
+  "trip-rain": { paths: ["M7 15a4 4 0 0 1-.6-8A6 6 0 0 1 18 6.5a3.5 3.5 0 0 1-.5 8.5z", "M8 18l-1 3M12 18l-1 3M16 18l-1 3"],
+    tint: { color: "var(--baby-blue)", paths: ["M7 15a4 4 0 0 1-.6-8A6 6 0 0 1 18 6.5a3.5 3.5 0 0 1-.5 8.5z"] } },
   "trip-snow": { paths: ["M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"] },
-  "trip-sun": { paths: ["M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"], circles: [[12, 12, 4]] },
-  "trip-thermo": { paths: ["M10 14.5V5a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0z"] },
-  "trip-umbrella": { paths: ["M4 12a8 8 0 0 1 16 0z", "M12 12v6a2 2 0 0 0 4 0"] },
+  // Cold nights use a chilly-wind glyph: below 40°F is cold, not snow.
+  "trip-wind": { paths: ["M3 8.5h10.5a2.75 2.75 0 1 0-2.75-2.75", "M3 12.5h15.5a2.75 2.75 0 1 1-2.75 2.75", "M3 16.5h7"],
+    tint: { color: "var(--lavender)", circles: [[16, 7, 5]] } },
+  "trip-sun": { paths: ["M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"], circles: [[12, 12, 4]],
+    tint: { color: "var(--butter)", circles: [[12, 12, 4]] } },
+  "trip-thermo": { paths: ["M10 14.5V5a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0z"], tint: { color: "var(--lavender)", circles: [[12, 18, 3.2]] } },
+  "trip-umbrella": { paths: ["M4 12a8 8 0 0 1 16 0z", "M12 12v6a2 2 0 0 0 4 0"], tint: { color: "var(--baby-blue)", paths: ["M4 12a8 8 0 0 1 16 0z"] } },
   "trip-tag": { paths: ["M3 12V4h8l10 10-8 8z"], circles: [[7.5, 8.5, 1.3]] },
   "trip-photo": { width: 1.5, paths: ["M6 4h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z", "M21 16l-5-5-9 9"], circles: [[9, 10, 2]] },
   "trip-swap": { paths: ["M7 4L4 7l3 3", "M4 7h13a3 3 0 0 1 3 3v1", "M17 20l3-3-3-3", "M20 17H7a3 3 0 0 1-3-3v-1"] },
@@ -42,10 +48,40 @@ const GROUPS = [
 ];
 
 // Example products for "Or get one". There is no product backend: shown as a static example.
+// Example suggestions until a retailer is connected (labeled "Example" on the card).
+// Prices checked Dec 2, 2026: Arc'teryx via REI, Uniqlo on uniqlo.com (a limited-time price).
 const EXAMPLE_PRODUCTS = {
-  rain: { name: "Driftline Packable rain shell", price: "$129" },
-  cold: { name: "Northfold Down coat", price: "$149" },
+  rain: { brand: "Arc'teryx", name: "Beta Jacket", note: "Gore-Tex, fully waterproof", price: "$400", photo: "/img/products/rain.jpg" },
+  cold: { brand: "Uniqlo", name: "Hybrid Down Parka", note: "Warm down fill", price: "$149.90", photo: "/img/products/cold.jpg" },
 };
+
+// "Wed Feb 3, Fri Feb 5, Sat Feb 6" -> "Wed and Fri–Sat"; all trip days -> "every day".
+// The trip header already shows the dates, so weekdays are enough here.
+function friendlyDays(message, days) {
+  const index = days.map((day) => String(message).includes(day.label));
+  const picked = index.map((hit, i) => (hit ? i : -1)).filter((i) => i >= 0);
+  if (!picked.length) return null;
+  if (picked.length === days.length && days.length > 1) return "every day";
+  const day = (i) => days[i].label.split(" ")[0];
+  const runs = [];
+  for (const i of picked) {
+    const last = runs[runs.length - 1];
+    if (last && i === last[1] + 1) last[1] = i; else runs.push([i, i]);
+  }
+  const parts = runs.map(([a, b]) => (a === b ? day(a) : `${day(a)}–${day(b)}`));
+  const list = parts.length === 1 ? parts[0] : parts.slice(0, -1).join(", ") + " and " + parts[parts.length - 1];
+  return "on " + list;
+}
+
+function alertWhen(alert, days) {
+  const message = String(alert.message || "");
+  const typical = message.includes("common");
+  const when = friendlyDays(message, days || []);
+  if (!when) return message.split(", but")[0].replace(/\.$/, "") + ".";
+  if (alert.type === "cold") return (typical ? "Cold nights are common " : "Nights below 40°F ") + when + ".";
+  return (typical ? "Rain is common " : "Rain expected ") + when + ".";
+}
+const ALERT_TITLES = { rain: "No rain jacket in your closet", cold: "No warm coat in your closet" };
 
 const NO_NAME = "a piece without a name";   // backend_api.md: shown when a piece's name is ""
 const blobs = () => [1, 2, 3, 4].map(() => el("span", { class: "blob", "aria-hidden": "true" }));
@@ -139,7 +175,7 @@ export function drawTrip(trip, { days }) {
     drawNav(),
     drawHeader(trip, days),
     el("div", { class: "trip-layout" + (hasAlerts ? " has-alerts" : "") }, [
-      hasAlerts ? el("div", { class: "trip-alerts" }, trip.alerts.map(drawAlert)) : null,
+      hasAlerts ? el("div", { class: "trip-alerts" }, trip.alerts.map((alert) => drawAlert(alert, trip.days))) : null,
       drawList(trip),
     ]),
     el("p", { class: "trip-credit" }, el("a", { href: "https://open-meteo.com/", rel: "noopener", target: "_blank", text: trip.attribution })),
@@ -166,9 +202,9 @@ function drawHeader(trip, days) {
         el("p", { class: "trip-dates", text: `${longDay(trip.start)} to ${longDay(trip.end)}` }),
         el("p", { class: "trip-caveat" }, [
           icon("trip-info", { size: 18 }),
-          el("span", { text: typical
-            ? "No forecast yet for these dates, so we packed for typical weather. We'll update your list when the forecast comes out, about 2 weeks before you leave."
-            : "Forecasts can change. We check again every time you open this trip." }),
+          typical
+            ? el("span", {}, [el("strong", { text: "No forecast yet, so this is typical weather for these dates." }), " We'll update it about 2 weeks before you leave."])
+            : el("span", { text: "Forecasts can change. We check again every time you open this trip." }),
         ]),
       ]),
       el("div", { class: "trip-badges" }, el("span", { class: "badge badge-sky", text: typical ? "Typical weather" : "Live forecast" })),
@@ -179,7 +215,7 @@ function drawHeader(trip, days) {
 
 // ---------- Day cards ----------
 
-const DAY_ICON = { rain: "trip-rain", cold: "trip-snow", mild: "trip-sun", cool: "trip-cloud" };
+const DAY_ICON = { rain: "trip-rain", cold: "trip-wind", mild: "trip-sun", cool: "trip-cloud" };
 
 function drawDay(day, typical) {
   const kind = DAY_ICON[day.kind] ? day.kind : "cool";
@@ -204,8 +240,10 @@ export function drawDays(trip, { page = 0, size = 7, onPage }) {
   const typical = trip.source === "typical";
   const total = trip.days.length;
   if (total <= size) {
+    // Typical-weather tiles are wider so "Rain in 2 of the last 5 years" fits on one line.
+    const tileWidth = typical ? 236 : 190;
     return el("div", { class: "day-strip trip-days", style: {
-      gridTemplateColumns: `repeat(${total}, minmax(0, 1fr))`, maxWidth: `${total * 190}px` } },
+      gridTemplateColumns: `repeat(${total}, minmax(0, 1fr))`, maxWidth: `${total * tileWidth}px` } },
       trip.days.map((day) => drawDay(day, typical)));
   }
   const first = firstDayOf(page, size, total);
@@ -219,13 +257,12 @@ export function drawDays(trip, { page = 0, size = 7, onPage }) {
       shown.map((day) => drawDay(day, typical))),
     el("button", { class: "icon-btn day-pager-btn is-next", type: "button", "aria-label": "More days",
       disabled: last >= total, on: { click: () => onPage(page + 1) } }, icon("trip-next", { size: 18 })),
-    el("p", { class: "day-pager-note", "aria-live": "polite", text: `Days ${first + 1} to ${last} of ${total}` }),
   ]);
 }
 
 // ---------- Alert cards ----------
 
-function drawAlert(alert) {
+function drawAlert(alert, days = []) {
   if (alert.type === "check_label") {
     // I3: the softer lavender note, no product.
     return el("section", { class: "note-card" }, [
@@ -238,25 +275,34 @@ function drawAlert(alert) {
     ]);
   }
   const product = EXAMPLE_PRODUCTS[alert.type] || EXAMPLE_PRODUCTS.rain;
-  return el("section", { class: "alert-card" }, [
+  // A short title, then when it matters: "Rain expected on Thu and Sat–Sun."
+  return el("section", { class: "alert-card alert-card-v2" }, [
     el("div", { class: "alert-head" }, [
-      el("div", { class: "alert-icon" }, icon(alert.type === "cold" ? "trip-thermo" : "trip-umbrella")),
-      el("p", { class: "alert-text", text: alert.message }),
-    ]),
-    el("div", { class: "alert-actions" }, [
-      el("button", { class: "btn btn-md", type: "button", dataset: { action: "i-have-one", alert: alert.type } },
-        el("span", { text: "I have one" })),
-      el("p", { class: "alert-help", text: "Pick it from your closet, or upload a photo of it." }),
-    ]),
-    el("p", { class: "alert-or", text: "Or get one" }),
-    el("div", { class: "product" }, [
-      el("div", { class: "product-photo trip-product-photo", role: "img", "aria-label": "Example product photo" }, icon("trip-photo", { size: 22 })),
-      el("div", { class: "product-text" }, [
-        el("p", { class: "product-name", text: product.name }),
-        el("p", { class: "product-price", text: product.price }),
+      // Same icon and tint as that day's weather tile: rain cloud (blue) or cold night (lavender).
+      el("div", { class: "alert-icon " + (alert.type === "cold" ? "is-cold" : "is-rain") }, icon(alert.type === "cold" ? "trip-wind" : "trip-rain")),
+      el("div", {}, [
+        el("p", { class: "alert-title", text: ALERT_TITLES[alert.type] || "Something is missing" }),
+        el("p", { class: "alert-when", text: alertWhen(alert, days) }),
       ]),
-      // A static example: the link is switched off (no href) until there is a real product.
-      el("a", { class: "btn btn-secondary btn-sm trip-product-link", "aria-disabled": "true" }, el("span", { text: "See it" })),
+    ]),
+    el("button", { class: "btn btn-secondary btn-sm alert-have", type: "button",
+      title: "Pick it from your closet, or upload a photo of it.",
+      dataset: { action: "i-have-one", alert: alert.type } }, el("span", { text: "I have one" })),
+    el("div", { class: "alert-shop" }, [
+      el("p", { class: "alert-shop-label" }, ["Or get one ", el("span", { class: "alert-example", text: "Example" })]),
+      el("div", { class: "alert-product" }, [
+        el("img", { class: "alert-product-photo", src: product.photo, alt: `${product.brand} ${product.name}` }),
+        el("div", { class: "alert-product-text" }, [
+          el("span", { class: "alert-brand", text: product.brand }),
+          el("span", { class: "alert-shop-name", text: product.name }),
+          el("span", { class: "alert-note", text: product.note }),
+        ]),
+        el("div", { class: "alert-product-buy" }, [
+          el("span", { class: "alert-price", text: product.price }),
+          // A static example: no link until there is a real product.
+          el("span", { class: "btn btn-secondary btn-sm alert-see", "aria-disabled": "true" }, el("span", { text: "See it" })),
+        ]),
+      ]),
     ]),
   ]);
 }
@@ -284,7 +330,8 @@ function drawList(trip) {
     trip.counts.packed > 0 ? drawProgress(trip.counts) : null,
     GROUPS.map((group) => drawGroup(group, trip.items.filter((item) => group.groups.includes(item.group)))),
     trip.skipped.length ? drawSkipped(trip.skipped) : null,
-    trip.basics_message ? drawBasics(trip.basics_message) : null,
+    // One notice at a time: the untagged pieces may be the missing tops, bottoms or shoes.
+    trip.basics_message && !trip.skipped.length ? drawBasics(trip.basics_message) : null,
   ]);
 }
 
@@ -355,11 +402,18 @@ function drawReason(item) {
 
 // I10: pieces packing skipped because they have no tags.
 function drawSkipped(skipped) {
-  const names = skipped.map((piece) => piece.name || NO_NAME).join(", ");
-  return el("div", { class: "trip-notice" }, [
+  // Name the pieces that have names; count the rest ("2 pieces need tags", "Navy coat and 1 more piece need tags").
+  const named = skipped.map((piece) => piece.name).filter(Boolean);
+  const unnamed = skipped.length - named.length;
+  const count = (n) => `${n} ${n === 1 ? "piece" : "pieces"}`;
+  const who = !named.length ? count(unnamed)
+    : unnamed ? `${named.join(", ")} and ${unnamed} more ${unnamed === 1 ? "piece" : "pieces"}`
+    : named.join(", ");
+  const verb = skipped.length === 1 ? "needs" : "need";
+  return el("div", { class: "trip-notice is-tags" }, [
     el("p", { class: "trip-notice-text" }, [
       el("span", { class: "trip-notice-icon is-tag" }, icon("trip-tag")),
-      el("span", { text: `These pieces need tags before we can pack them: ${names}.` }),
+      el("span", {}, [el("strong", { text: who }), ` ${verb} tags before we can pack ${skipped.length === 1 ? "it" : "them"}.`]),
     ]),
     el("button", { class: "btn btn-secondary btn-sm", type: "button",
       dataset: { action: "fix-tag", pieceIds: skipped.map((piece) => piece.piece_id).join(",") } },
