@@ -874,7 +874,7 @@ body.is-locked { overflow: hidden; }   /* page behind a panel or pop-up */
 .dropzone.is-dragover .dropzone-over-label { display: block; }   /* "Drop to add" */
 .dropzone.is-dragover .dropzone-idle { display: none; }
 .dropzone-example { padding: 14px; border-radius: var(--radius-lg); background: var(--surface-card); }
-.dropzone-example .piece-photo { height: 220px; }
+.dropzone-example-photo { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-md); }   /* square, like every piece photo */
 .dropzone-example figcaption { margin: 12px 4px 2px; font-size: 14px; color: var(--ink-muted); }
 
 /* ---------- 21. Loading ---------- */

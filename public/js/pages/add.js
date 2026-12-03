@@ -153,8 +153,8 @@ function showDrop() {
       el("p", { class: "dropzone-fine", text: "Accepted: jpg, png, heic, webp." }),
     ]),
     el("figure", { class: "dropzone-example" }, [
-      el("div", { class: "piece-photo", role: "img", "aria-label": "Photo of Olive softshell" }, imageIcon()),
-      el("figcaption", { text: "Example: one jacket, flat on a plain surface" }),
+      el("img", { class: "dropzone-example-photo", src: "/img/examples/jacket.jpg", alt: "A sage green jacket laid out flat" }),
+      el("figcaption", { text: "Example: one jacket, laid out flat" }),
     ]),
   ]);
   wireDrop(zone);

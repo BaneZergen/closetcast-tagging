@@ -31,7 +31,6 @@
 .dropzone-lead { margin: 0 0 24px; font-size: 18px; }
 .dropzone-fine { margin: 0; font-size: 16px; color: var(--ink-muted); }
 .dropzone-fine-first { margin-top: 28px; margin-bottom: 6px; }
-.dropzone-example .piece-photo { height: 220px; }
 .visually-hidden-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 
 /* Groups in the review grid (D3) */
