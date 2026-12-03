@@ -790,9 +790,9 @@ def test_summary_card_lines_and_headlines_match_the_mockups(signed_in, mine, sky
         "Cold nights from Tuesday to Thursday, and dry."
     assert said("forecast", forecast(d, (55, 45, 0.0), (61, 46, 0.0))) == ("Cool and dry all trip.", "Cool and dry", "mild")
     assert said("forecast", forecast(d, (45, 35, 0.2))) == ("Rain on Tuesday, and nights below 40°F.",
-                                                            "Cold nights, rain on Tue", "rain")
+                                                            "Cold nights, rain on Tuesday", "rain")
     assert said("typical", typical(d, (50, 45, 0, 0), (50, 45, 1, 1), (50, 45, 0, 0), (50, 45, 2, 0))) == \
-        ("Rain is common on Friday.", "Rain likely Fri", "rain")
+        ("Rain is common on Friday.", "Rain likely Friday", "rain")
     assert said("typical", typical(d, (35, 25, 0, 5), (50, 45, 1, 1))) == ("Usually cold nights.", "Cold nights", "cold")
     assert said("typical", typical(d, (65, 50, 0, 0), (70, 55, 1, 1))) == ("Usually mild and dry.", "Mild and dry", "mild")
     assert said("typical", typical(d, (50, 45, 0, 0), (70, 55, 1, 1))) == ("Usually cool and dry.", "Cool and dry", "mild")
