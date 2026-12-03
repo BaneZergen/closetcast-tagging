@@ -447,13 +447,13 @@ body.is-locked { overflow: hidden; }   /* page behind a panel or pop-up */
 .badge svg { width: 14px; height: 14px; flex: none; }
 /* Status badges: cream pill, navy text, a brand-colour dot with a thin navy ring (Dec 2).
    "Needs a check" stays amber: amber is the alert colour. */
-:is(.badge-live, .badge-typical, .badge-checked)::before {
+:is(.badge-live, .badge-typical)::before {
   content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%;
   box-shadow: inset 0 0 0 1px rgba(30, 42, 74, 0.45);
 }
 .badge-live::before { background: var(--baby-blue); }
 .badge-typical::before { background: var(--lavender); }
-.badge-checked::before { background: var(--mint); }
+.badge-checked svg { box-sizing: content-box; padding: 2px; border-radius: 50%; background: var(--mint); }   /* the tick sits on a mint dot */
 .badge-check { background: var(--alert-tint); color: var(--alert-ink); }   /* "Needs a check" */
 .badge-unused { background: var(--surface-sunken); color: var(--disabled-ink); }
 .badge-later { background: var(--lavender); color: var(--ink); }
