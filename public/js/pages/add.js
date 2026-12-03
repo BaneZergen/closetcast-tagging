@@ -154,7 +154,7 @@ function showDrop() {
     ]),
     el("figure", { class: "dropzone-example" }, [
       el("img", { class: "dropzone-example-photo", src: "/img/examples/coat.jpg", alt: "A cream wool coat with a fur collar, laid out flat" }),
-      el("figcaption", { text: "Example: one coat, laid out flat" }),
+      el("figcaption", { text: "Example: one piece per photo, laid out flat" }),
     ]),
   ]);
   wireDrop(zone);
