@@ -22,9 +22,8 @@ if (![...document.querySelectorAll('link[rel="stylesheet"]')].some((link) => lin
 // Icons the shared set does not have (paths copied from G1 and C1).
 ICONS["tf-pin"] = { paths: ["M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"], circles: [[12, 9.5, 2.5]] };
 ICONS["tf-calendar"] = { paths: ["M3 10h18M8 3v4M16 3v4"] };
-ICONS["tf-cloud"] = { paths: ["M7 18h10a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.1 11 3.5 3.5 0 0 0 7 18z"],
-  tint: { color: "var(--baby-blue)", paths: ["M7 18h10a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.1 11 3.5 3.5 0 0 0 7 18z"] } };
-ICONS["tf-clock"] = { paths: ["M12 7.5V12l3 2"], circles: [[12, 12, 9]], tint: { color: "var(--butter)", circles: [[12, 12, 9]] } };
+ICONS["tf-cloud"] = { paths: ["M7 18h10a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.1 11 3.5 3.5 0 0 0 7 18z"] };
+ICONS["tf-clock"] = { paths: ["M12 7.5V12l3 2"], circles: [[12, 12, 9]] };
 ICONS["tf-info"] = { paths: ["M12 11v6M12 7.5v.5"], circles: [[12, 12, 9]] };
 
 const SEARCH_DELAY_MS = 250;
