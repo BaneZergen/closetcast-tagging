@@ -79,21 +79,6 @@ export function icon(name, { size } = {}) {
   // Default 20px so an icon never falls back to the browser's 300px; a CSS width/height still wins.
   Object.assign(attrs, { width: size || 20, height: size || 20 });
   for (const [k, v] of Object.entries(attrs)) svg.setAttribute(k, v);
-  // Two-tone icons: a brand-colour shape drawn first, under the navy line.
-  if (spec.tint) {
-    const { color, paths = [], circles = [] } = spec.tint;
-    for (const d of paths) {
-      const path = document.createElementNS(SVG_NS, "path");
-      path.setAttribute("d", d); path.style.fill = color; path.style.stroke = "none";  // style, so CSS variables work
-      svg.appendChild(path);
-    }
-    for (const [cx, cy, r] of circles) {
-      const circle = document.createElementNS(SVG_NS, "circle");
-      circle.setAttribute("cx", cx); circle.setAttribute("cy", cy); circle.setAttribute("r", r);
-      circle.style.fill = color; circle.style.stroke = "none";
-      svg.appendChild(circle);
-    }
-  }
   for (const d of spec.paths || []) {
     const path = document.createElementNS(SVG_NS, "path");
     path.setAttribute("d", d);

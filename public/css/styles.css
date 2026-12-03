@@ -442,18 +442,13 @@ body.is-locked { overflow: hidden; }   /* page behind a panel or pop-up */
   height: var(--badge-height); padding: 0 10px;
   border-radius: var(--radius-pill);
   font: 600 13px/18px var(--font); white-space: nowrap;
-  background: var(--surface-field); color: var(--ink);
+  background: var(--lavender); color: var(--ink);
 }
 .badge svg { width: 14px; height: 14px; flex: none; }
-/* Status badges: cream pill, navy text, a brand-colour dot with a thin navy ring (Dec 2).
-   "Needs a check" stays amber: amber is the alert colour. */
-:is(.badge-live, .badge-typical)::before {
-  content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%;
-  box-shadow: inset 0 0 0 1px rgba(30, 42, 74, 0.45);
-}
-.badge-live::before { background: var(--baby-blue); }
-.badge-typical::before { background: var(--lavender); }
-.badge-checked svg { box-sizing: content-box; padding: 2px; border-radius: 50%; background: var(--mint); }   /* the tick sits on a mint dot */
+/* Status badges in full brand colours, navy text (Dec 2). "Needs a check" stays amber: amber is the alert colour. */
+.badge-live { background: var(--baby-blue); }
+.badge-typical { background: var(--lavender); }
+.badge-checked { background: var(--mint); }
 .badge-check { background: var(--alert-tint); color: var(--alert-ink); }   /* "Needs a check" */
 .badge-unused { background: var(--surface-sunken); color: var(--disabled-ink); }
 .badge-later { background: var(--lavender); color: var(--ink); }
@@ -548,7 +543,9 @@ body.is-locked { overflow: hidden; }   /* page behind a panel or pop-up */
 /* Home trip cards: a row that scrolls sideways; arrows move one card */
 .trip-row {
   display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory;
-  margin-right: calc(var(--gutter) * -1); padding-right: var(--gutter);
+  /* A scroller clips on every side, so leave room for the hover lift and its shadow (Dec 2) */
+  margin: -12px calc(var(--gutter) * -1) -28px -12px; padding: 12px var(--gutter) 28px 12px;
+  scroll-padding-left: 12px;
   scrollbar-width: none;
 }
 .trip-row::-webkit-scrollbar { display: none; }
@@ -585,8 +582,13 @@ body.is-locked { overflow: hidden; }   /* page behind a panel or pop-up */
 .day-cond { display: flex; align-items: center; gap: 8px; font: 600 13px var(--font); color: var(--ink); }
 .day-icon {
   display: inline-flex; align-items: center; justify-content: center; flex: none;
-  width: 40px; height: 40px; border-radius: 50%; background: var(--surface-card);   /* white on the sky */
+  width: 40px; height: 40px; border-radius: 50%; background: var(--surface-card);
 }
+/* Each weather gets its brand colour at full strength; the icon stays navy (Dec 2) */
+.day-card.is-rain .day-icon { background: var(--baby-blue); }
+.day-card.is-cold .day-icon { background: var(--lavender); }
+.day-card.is-mild .day-icon { background: var(--butter); }
+.day-card.is-cool .day-icon { background: var(--mint); }
 .day-icon svg { width: 22px; height: 22px; }
 .day-high { margin: 12px 0 2px; font: 300 40px/1 var(--font); }
 .day-low { font-size: 16px; }
