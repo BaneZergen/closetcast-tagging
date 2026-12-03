@@ -442,12 +442,18 @@ body.is-locked { overflow: hidden; }   /* page behind a panel or pop-up */
   height: var(--badge-height); padding: 0 10px;
   border-radius: var(--radius-pill);
   font: 600 13px/18px var(--font); white-space: nowrap;
-  background: var(--lavender-soft); color: var(--ink);
+  background: var(--surface-field); color: var(--ink);
 }
 .badge svg { width: 14px; height: 14px; flex: none; }
-.badge-live { background: #E4EAFB; color: #253E78; }
-.badge-typical { background: #F1EEE4; color: #5A4A1E; }
-.badge-checked { background: var(--lavender-soft); color: var(--ink); }
+/* Status badges: cream pill, navy text, a brand-colour dot with a thin navy ring (Dec 2).
+   "Needs a check" stays amber: amber is the alert colour. */
+:is(.badge-live, .badge-typical, .badge-checked)::before {
+  content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(30, 42, 74, 0.45);
+}
+.badge-live::before { background: var(--baby-blue); }
+.badge-typical::before { background: var(--lavender); }
+.badge-checked::before { background: var(--mint); }
 .badge-check { background: var(--alert-tint); color: var(--alert-ink); }   /* "Needs a check" */
 .badge-unused { background: var(--surface-sunken); color: var(--disabled-ink); }
 .badge-later { background: var(--lavender); color: var(--ink); }
@@ -576,14 +582,12 @@ body.is-locked { overflow: hidden; }   /* page behind a panel or pop-up */
 }
 .day-card.is-rain { background: var(--baby-blue-soft); }
 .day-date { margin: 0 0 10px; font-size: 16px; }
-.day-cond { display: flex; align-items: center; gap: 8px; font: 600 13px var(--font); color: var(--primary-hover); }
+.day-cond { display: flex; align-items: center; gap: 8px; font: 600 13px var(--font); color: var(--ink); }
 .day-icon {
   display: inline-flex; align-items: center; justify-content: center; flex: none;
-  width: 40px; height: 40px; border-radius: 50%; background: var(--surface-field);
+  width: 40px; height: 40px; border-radius: 50%; background: var(--surface-card);   /* white on the sky */
 }
 .day-icon svg { width: 22px; height: 22px; }
-.day-card.is-rain .day-cond { color: var(--rain-ink); }
-.day-card.is-rain .day-icon { background: var(--baby-blue-soft); }
 .day-high { margin: 12px 0 2px; font: 300 40px/1 var(--font); }
 .day-low { font-size: 16px; }
 .day-rain { margin-top: 8px; font-size: 13px; color: var(--ink-muted); }
@@ -735,9 +739,9 @@ body.is-locked { overflow: hidden; }   /* page behind a panel or pop-up */
 /* Check-label note: softer, lavender, no product */
 .note-card {
   display: flex; gap: 14px; align-items: flex-start;
-  padding: 20px 24px; border-radius: var(--radius-lg); background: var(--lavender-soft);
+  padding: 20px 24px; border-radius: var(--radius-lg); background: var(--surface-field);
 }
-.note-card > svg { width: 20px; height: 20px; flex: none; color: #3E3780; }
+.note-card > svg { width: 20px; height: 20px; flex: none; color: var(--ink); }
 .note-text { font-size: 16px; line-height: 1.5; color: var(--ink); }
 .note-link { display: inline-block; margin-top: 8px; padding: 4px 0; font: 600 16px var(--font); color: var(--ink); }
 

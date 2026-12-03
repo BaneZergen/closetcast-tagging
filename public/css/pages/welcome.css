@@ -45,7 +45,7 @@
 .wl-tick { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--tick-edge); color: var(--on-primary); }
 .wl-tick.is-done { border-color: var(--primary); background: var(--primary); }
 .wl-missing { top: 440px; left: 0; display: flex; align-items: center; gap: 14px; padding: 16px 22px 16px 16px; background: var(--alert-tint); }
-.wl-umb { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 14px; background: var(--surface-card); color: var(--alert-ink); }
+.wl-umb { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 14px; background: var(--surface-card); color: var(--ink); }
 .wl-missing span:last-child { display: flex; flex-direction: column; }
 .wl-missing b { font-size: 16px; font-weight: 600; color: var(--alert-ink); }
 .wl-missing small { font-size: 13px; color: var(--alert-ink); opacity: 0.85; }

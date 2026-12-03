@@ -22,10 +22,8 @@
 }
 .trip-note svg { flex: none; margin-top: 1px; }
 .trip-note strong { font-weight: 600; color: var(--ink); }
-.trip-note.is-live { background: var(--baby-blue-soft); }
-.trip-note.is-live svg { color: var(--rain-ink); }
-.trip-note.is-typical { background: var(--lavender-soft); }
-.trip-note.is-typical svg { color: var(--ink); }
+.trip-note.is-live, .trip-note.is-typical { background: var(--surface-field); }
+.trip-note svg { color: var(--ink); }
 
 /* Reserve nothing when empty; the messages take their own line when they appear */
 .trip-error-slot:empty { display: none; }

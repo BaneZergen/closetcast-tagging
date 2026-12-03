@@ -76,10 +76,7 @@
 .trip-badges { flex: none; }
 
 /* ---------- Day cards: cold and mild colours (rain and cool are in styles.css) ---------- */
-.day-card.is-cold .day-icon { background: var(--lavender-soft); }
-.day-card.is-cold .day-cond { color: #3E3780; }
-.day-card.is-mild .day-icon { background: var(--alert-tint); }
-.day-card.is-mild .day-cond { color: var(--alert-ink); }
+.day-card .day-cond { color: var(--ink); }   /* Dec 2: navy labels; the colour is in the two-tone icon */
 .day-card { min-width: 0; }
 .day-date { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
@@ -116,12 +113,11 @@
 }
 .packing-reason-icon { flex: none; display: flex; }
 .packing-reason-icon svg { width: 14px; height: 14px; }
-.packing-reason-icon.is-rain { color: var(--rain-ink); }
-.packing-reason-icon.is-cold { color: #3E3780; }
+.packing-reason-icon { color: var(--ink); }
 .trip-added-line { margin-top: 6px; display: flex; }
 .trip-added {
   display: inline-flex; align-items: center; height: 22px; padding: 0 8px;
-  border-radius: var(--radius-pill); background: var(--baby-blue-soft); color: var(--rain-ink);
+  border-radius: var(--radius-pill); background: var(--surface-field); color: var(--ink);
   font: 600 13px var(--font);
 }
 
@@ -132,7 +128,7 @@
 }
 .trip-notice-text { display: flex; align-items: center; gap: 10px; font-size: 16px; line-height: 1.45; }
 .trip-notice-icon { flex: none; display: flex; color: var(--ink-soft); }
-.trip-notice-icon.is-tag { color: #7A5A00; }
+.trip-notice-icon.is-tag { color: var(--alert-ink); }   /* amber notice */
 .trip-notice-icon svg { width: 20px; height: 20px; }
 .trip-notice .btn { flex: none; }
 
@@ -141,7 +137,7 @@
   margin: 0 0 20px; padding: 18px 20px; display: flex; gap: 14px; align-items: flex-start;
   border-radius: var(--radius-lg); background: var(--baby-blue-soft);
 }
-.trip-banner-icon { flex: none; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 12px; background: var(--surface-card); color: var(--rain-ink); }
+.trip-banner-icon { flex: none; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 12px; background: var(--surface-card); color: var(--ink); }
 .trip-banner-icon svg { width: 20px; height: 20px; }
 .trip-banner-text { flex: 1; min-width: 0; }
 .trip-banner-title { font: 600 16px/24px var(--font); }
@@ -201,8 +197,7 @@
   .packing-reason { align-items: flex-start; font-size: 13px; line-height: 1.35; }
   .packing-reason span.on-phone { white-space: normal; }
   .packing-reason-icon { align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; }
-  .packing-reason-icon.is-rain { background: var(--baby-blue-soft); }
-  .packing-reason-icon.is-cold { background: var(--lavender-soft); }
+  .packing-reason-icon { background: var(--surface-field); }
   .packing-reason-icon svg { width: 10px; height: 10px; }
 
   .trip-notice, .trip-banner { flex-wrap: wrap; }
@@ -232,6 +227,5 @@
 .alert-price { font: 600 16px var(--font); color: var(--ink); }
 .alert-see { height: 34px; padding: 0 14px; font-size: 13px; cursor: default; }
 
-/* Alert icon matches the weather tiles instead of warning yellow */
-.alert-card-v2 .alert-icon.is-rain { background: var(--baby-blue-soft); color: var(--rain-ink); }
-.alert-card-v2 .alert-icon.is-cold { background: var(--lavender-soft); color: var(--ink); }
+/* Alert icon: the same two-tone drawing as the day tiles */
+.alert-card-v2 .alert-icon { background: var(--surface-field); color: var(--ink); }   /* cream chip, two-tone icon */
